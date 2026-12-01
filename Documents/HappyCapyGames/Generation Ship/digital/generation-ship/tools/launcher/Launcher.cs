@@ -4,15 +4,24 @@
 // renderer, remembered in the file "safe_graphics" in the game's user folder), the right driver
 // download page for the graphics card, Visual C++ for a missing DLL, the log folder, and, if the
 // player ticks it, an error report to api.happycapygames.com/v1/crashes (server/app/crashes.py).
+// It also shows a window when Windows' Smart App Control (or another App Control policy) blocks
+// the game's files ("An Application Control policy has blocked this file.", 0x11C7): checked at
+// every start while Smart App Control is on, when the game cannot be started, and when it ends
+// with an error while starting (class AppControl at the end; the rule of 2026-12-01 for every
+// launcher; the master copy is _Shared/Launcher/AppControl.cs). --launcher-show=blocked shows
+// that window with two sample files and starts nothing.
 // Built by tools/release.py with the C# compiler that ships with Windows (.NET Framework 4).
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Management;
 using System.Net;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
@@ -37,6 +46,11 @@ static class Launcher
         Application.EnableVisualStyles();
         string game = Path.Combine(GameDir, GameExe);
         Strings s = Strings.For(Locale());
+        if (Array.IndexOf(args, "--launcher-show=blocked") >= 0)
+        {
+            AskBlocked(s, new List<string> { GameExe, "libgozen.windows.template_release.x86_64.dll" }, true);
+            return 0;
+        }
         Log("launcher started");
         string missing = !File.Exists(game) ? GameExe : !File.Exists(Path.Combine(GameDir, GamePck)) ? GamePck : null;
         if (missing != null)
@@ -45,6 +59,8 @@ static class Launcher
             Error(s.Missing.Replace(GameExe, missing));
             return 1;
         }
+        if (!CheckAppControl(s))
+            return 1;
         if (File.Exists(SafeFlag) && ReadSmall(SafeFlag) != "quiet")
             AskSafeOnStart(s);
         while (true)
@@ -68,6 +84,15 @@ static class Launcher
             catch (Exception e)
             {
                 Log("the game could not be started: " + e.Message);
+                var w = e as Win32Exception;
+                if (w != null && AppControl.IsBlockCode(w.NativeErrorCode))
+                {
+                    List<string> files = AppControl.BlockedFiles(GameDir);
+                    if (files.Count == 0) files.Add(GameExe);
+                    if (ResolveBlocked(s, files))
+                        continue;
+                    return 1;
+                }
                 Error(s.Missing + "\n\n" + e.Message);
                 return 1;
             }
@@ -75,6 +100,19 @@ static class Launcher
             if (code == 0)
                 return 0;
             bool starting = (DateTime.Now - t0).TotalSeconds < StartSeconds;
+            if (starting)
+            {
+                // a DLL Windows refused (Godot cannot load a GDExtension) ends the game early; its
+                // own words in the log are in the player's language, so the files are asked again
+                List<string> blocked = AppControl.BlockedFiles(GameDir);
+                if (blocked.Count > 0)
+                {
+                    Log("Windows blocks " + string.Join(", ", blocked.ToArray()));
+                    if (ResolveBlocked(s, blocked))
+                        continue;
+                    return code;
+                }
+            }
             List<Gpu> gpus = Gpus();
             bool send;
             Choice c = Ask(s, code, starting, safe, gpus, out send);
@@ -291,6 +329,78 @@ static class Launcher
         return form;
     }
 
+    // ── Smart App Control ───────────────────────────────────────────────────
+    // Windows 11's Smart App Control refuses programs Microsoft does not know yet, and ours are
+    // not code-signed: the player saw "An Application Control policy has blocked this file."
+    // (0x11C7) and no game. While it is on, every start asks Windows about the game's files first
+    // (quick: only the files' check, none of their code runs); for everybody else it costs nothing.
+
+    // false: something is blocked and the player closed the window
+    static bool CheckAppControl(Strings s)
+    {
+        int state = AppControl.SmartAppState();
+        if (state != AppControl.On)
+        {
+            Log("Smart App Control: " + AppControl.StateName(state));
+            return true;
+        }
+        DateTime t0 = DateTime.Now;
+        List<string> blocked = AppControl.BlockedFiles(GameDir);
+        Log("Smart App Control is on; " + (blocked.Count == 0 ? "it lets every game file load" : "it blocks " + string.Join(", ", blocked.ToArray()))
+            + " (" + Seconds(t0) + " s to check)");
+        return blocked.Count == 0 || ResolveBlocked(s, blocked);
+    }
+
+    // The window until the files load ("Check again" finds nothing blocked: true) or it is closed (false)
+    static bool ResolveBlocked(Strings s, List<string> blocked)
+    {
+        while (true)
+        {
+            if (!AskBlocked(s, blocked, AppControl.SmartAppState() == AppControl.On))
+            {
+                Log("blocked-files window closed");
+                return false;
+            }
+            blocked = AppControl.BlockedFiles(GameDir);
+            Log("checked again: " + (blocked.Count == 0 ? "nothing blocked" : "still blocked: " + string.Join(", ", blocked.ToArray())));
+            if (blocked.Count == 0)
+                return true;
+        }
+    }
+
+    // true: "Check again"
+    static bool AskBlocked(Strings s, List<string> files, bool smartApp)
+    {
+        bool again = false;
+        var form = NewForm();
+        var layout = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false, Location = new Point(16, 16) };
+        layout.Controls.Add(new Label { Text = smartApp ? s.Blocked : s.BlockedPolicy, AutoSize = true, MaximumSize = new Size(520, 0), Margin = new Padding(0, 0, 0, 8) });
+        var names = new List<string>();
+        foreach (string f in files)
+            if (names.Count < 6) names.Add(f);
+        if (files.Count > names.Count) names.Add("…");
+        layout.Controls.Add(new Label { Text = s.BlockedFiles + ": " + string.Join(", ", names.ToArray()), AutoSize = true, MaximumSize = new Size(520, 0),
+            ForeColor = SystemColors.GrayText, Margin = new Padding(0, 0, 0, 12), UseMnemonic = false });
+        var row = new FlowLayoutPanel { FlowDirection = FlowDirection.LeftToRight, AutoSize = true, WrapContents = true, MaximumSize = new Size(560, 0), Margin = new Padding(0) };
+        var security = new Button { Text = s.OpenSecurity, AutoSize = true, Padding = new Padding(8, 2, 8, 2) };
+        security.Click += (o, e) => Open("windowsdefender://appbrowser");
+        var check = new Button { Text = s.CheckAgain, AutoSize = true, Padding = new Padding(8, 2, 8, 2) };
+        check.Click += (o, e) => { again = true; form.Close(); };
+        var close = new Button { Text = s.Close, AutoSize = true, Padding = new Padding(8, 2, 8, 2) };
+        close.Click += (o, e) => form.Close();
+        row.Controls.Add(security);
+        row.Controls.Add(check);
+        row.Controls.Add(close);
+        layout.Controls.Add(row);
+        form.AcceptButton = security;
+        form.CancelButton = close;
+        form.Controls.Add(layout);
+        // (Windows Security opens over this window: it stays on top only until it is shown)
+        form.Shown += (o, e) => { form.Activate(); form.TopMost = false; };
+        form.ShowDialog();
+        return again;
+    }
+
     // ── Crash window ────────────────────────────────────────────────────────
 
     enum Choice { Close, Restart, SafeMode, NormalMode }
@@ -475,6 +585,7 @@ class Strings
     public string StartFailed, SafeFailed, Closed, Laptop, DllMissing, YourCard;
     public string Safe, Normal, Restart, RestartSafe, Driver, VcRedist, Logs, Close, Code, Send, Missing;
     public string SafeOnStart, KeepSafe, TryNormal, DontAsk;
+    public string Blocked, BlockedPolicy, BlockedFiles, OpenSecurity, CheckAgain;
 
     public static Strings For(string locale)
     {
@@ -495,6 +606,9 @@ class Strings
                 Missing = "GS_game.exe wurde nicht gefunden.\n\nSo kannst du es beheben: Klicke in Steam mit der rechten Maustaste auf Generation Ship → Eigenschaften → Installierte Dateien → „Dateien auf Fehler überprüfen“. Prüfe auch, ob dein Virenscanner die Datei in die Quarantäne verschoben hat.",
                 SafeOnStart = "Generation Ship startet im sicheren Grafikmodus, weil das Spiel beim letzten Mal beim Starten beendet wurde.\n\nHast du seitdem deinen Grafiktreiber aktualisiert? Dann probiere die normale Grafik aus, sie sieht besser aus. Wird das Spiel wieder beendet, kannst du jederzeit zurück in den sicheren Grafikmodus wechseln.",
                 KeepSafe = "Sicheren Grafikmodus behalten", TryNormal = "Normale Grafik ausprobieren", DontAsk = "Nicht mehr fragen",
+                Blocked = "Die intelligente App-Steuerung von Windows blockiert Generation Ship. Sie hält Programme auf, die Microsoft noch nicht kennt, auch wenn sie sicher sind.\n\nSo kannst du es beheben:\n1. Klicke auf „Windows-Sicherheit öffnen“. Es öffnet sich „App- & Browsersteuerung“.\n2. Klicke auf „Einstellungen für intelligente App-Steuerung“ und wähle „Aus“.\n3. Komm hierher zurück und klicke auf „Erneut prüfen“.\n\nBitte beachte: Bei manchen Windows-Versionen lässt sich die intelligente App-Steuerung danach nur durch Zurücksetzen von Windows wieder einschalten.",
+                BlockedPolicy = "Windows blockiert Generation Ship: Eine Richtlinie zur App-Steuerung auf diesem PC lässt einige seiner Dateien nicht zu.\n\nSo kannst du es beheben:\n1. Klicke auf „Windows-Sicherheit öffnen“ und dann auf „Einstellungen für intelligente App-Steuerung“. Ist sie eingeschaltet, wähle „Aus“ und klicke auf „Erneut prüfen“.\n2. Auf einem Arbeits- oder Schul-PC legt der Administrator die Richtlinie fest: Bitte ihn, Generation Ship zuzulassen.",
+                BlockedFiles = "Blockierte Dateien", OpenSecurity = "Windows-Sicherheit öffnen", CheckAgain = "Erneut prüfen",
             };
             case "es": return new Strings
             {
@@ -511,6 +625,9 @@ class Strings
                 Missing = "No se encontró GS_game.exe.\n\nCómo solucionarlo: en Steam, haz clic derecho en Generation Ship → Propiedades → Archivos instalados → «Verificar integridad de los archivos del juego». Comprueba también si tu antivirus ha puesto el archivo en cuarentena.",
                 SafeOnStart = "Generation Ship se iniciará en modo gráfico seguro porque la última vez se cerró al iniciarse.\n\n¿Has actualizado el controlador gráfico desde entonces? Entonces prueba los gráficos normales: se ven mejor. Si el juego vuelve a cerrarse, podrás volver al modo gráfico seguro en cualquier momento.",
                 KeepSafe = "Mantener modo gráfico seguro", TryNormal = "Probar gráficos normales", DontAsk = "No volver a preguntar",
+                Blocked = "El Control inteligente de aplicaciones de Windows está bloqueando Generation Ship. Detiene los programas que Microsoft aún no conoce, aunque sean seguros.\n\nCómo solucionarlo:\n1. Haz clic en «Abrir Seguridad de Windows». Se abrirá «Control de aplicaciones y navegador».\n2. Haz clic en «Configuración de Control inteligente de aplicaciones» y elige «Desactivado».\n3. Vuelve aquí y haz clic en «Comprobar de nuevo».\n\nTen en cuenta que, en algunas versiones de Windows, el Control inteligente de aplicaciones no se puede volver a activar sin restablecer Windows.",
+                BlockedPolicy = "Windows está bloqueando Generation Ship: una directiva de control de aplicaciones de este PC no permite algunos de sus archivos.\n\nCómo solucionarlo:\n1. Haz clic en «Abrir Seguridad de Windows» y luego en «Configuración de Control inteligente de aplicaciones». Si está activado, elige «Desactivado» y haz clic en «Comprobar de nuevo».\n2. En un PC del trabajo o de un centro educativo, la directiva la pone el administrador: pídele que permita Generation Ship.",
+                BlockedFiles = "Archivos bloqueados", OpenSecurity = "Abrir Seguridad de Windows", CheckAgain = "Comprobar de nuevo",
             };
             case "fr": return new Strings
             {
@@ -527,6 +644,9 @@ class Strings
                 Missing = "GS_game.exe est introuvable.\n\nPour régler le problème : dans Steam, faites un clic droit sur Generation Ship → Propriétés → Fichiers installés → « Vérifier l'intégrité des fichiers du jeu ». Vérifiez aussi que votre antivirus n'a pas mis le fichier en quarantaine.",
                 SafeOnStart = "Generation Ship démarre en mode graphique sans échec, car le jeu s'est arrêté au démarrage la dernière fois.\n\nVous avez mis à jour votre pilote graphique depuis ? Essayez alors les graphismes normaux : ils sont plus beaux. Si le jeu se ferme à nouveau, vous pourrez toujours revenir au mode graphique sans échec.",
                 KeepSafe = "Garder le mode sans échec", TryNormal = "Essayer les graphismes normaux", DontAsk = "Ne plus demander",
+                Blocked = "Le Contrôle intelligent des applications de Windows bloque Generation Ship. Il arrête les programmes que Microsoft ne connaît pas encore, même s'ils sont sûrs.\n\nPour régler le problème :\n1. Cliquez sur « Ouvrir Sécurité Windows ». La page « Contrôle des applications et du navigateur » s'ouvre.\n2. Cliquez sur « Paramètres du Contrôle intelligent des applications » et choisissez « Désactivé ».\n3. Revenez ici et cliquez sur « Vérifier à nouveau ».\n\nAttention : sur certaines versions de Windows, le Contrôle intelligent des applications ne peut être réactivé qu'en réinitialisant Windows.",
+                BlockedPolicy = "Windows bloque Generation Ship : une stratégie de contrôle des applications de ce PC n'autorise pas certains de ses fichiers.\n\nPour régler le problème :\n1. Cliquez sur « Ouvrir Sécurité Windows », puis sur « Paramètres du Contrôle intelligent des applications ». S'il est activé, choisissez « Désactivé » et cliquez sur « Vérifier à nouveau ».\n2. Sur un PC professionnel ou scolaire, la stratégie vient de son administrateur : demandez-lui d'autoriser Generation Ship.",
+                BlockedFiles = "Fichiers bloqués", OpenSecurity = "Ouvrir Sécurité Windows", CheckAgain = "Vérifier à nouveau",
             };
             case "it": return new Strings
             {
@@ -543,6 +663,9 @@ class Strings
                 Missing = "GS_game.exe non trovato.\n\nCome risolvere: in Steam, fai clic destro su Generation Ship → Proprietà → File installati → «Verifica l'integrità dei file di gioco». Controlla anche che l'antivirus non abbia messo il file in quarantena.",
                 SafeOnStart = "Generation Ship si avvia in modalità grafica sicura perché l'ultima volta si è chiuso durante l'avvio.\n\nHai aggiornato il driver grafico nel frattempo? Allora prova la grafica normale: è più bella. Se il gioco si chiude di nuovo, potrai sempre tornare alla modalità grafica sicura.",
                 KeepSafe = "Mantieni la modalità sicura", TryNormal = "Prova la grafica normale", DontAsk = "Non chiedere più",
+                Blocked = "Il Controllo intelligente delle app di Windows sta bloccando Generation Ship. Ferma i programmi che Microsoft non conosce ancora, anche se sono sicuri.\n\nCome risolvere:\n1. Fai clic su «Apri Sicurezza di Windows». Si apre «Controllo app e browser».\n2. Fai clic su «Impostazioni di Controllo intelligente delle app» e scegli «Disattivato».\n3. Torna qui e fai clic su «Controlla di nuovo».\n\nAttenzione: in alcune versioni di Windows il Controllo intelligente delle app non si può riattivare senza reimpostare Windows.",
+                BlockedPolicy = "Windows sta bloccando Generation Ship: un criterio di controllo delle app su questo PC non consente alcuni dei suoi file.\n\nCome risolvere:\n1. Fai clic su «Apri Sicurezza di Windows», poi su «Impostazioni di Controllo intelligente delle app». Se è attivo, scegli «Disattivato» e fai clic su «Controlla di nuovo».\n2. Su un PC di lavoro o di scuola il criterio lo imposta l'amministratore: chiedigli di consentire Generation Ship.",
+                BlockedFiles = "File bloccati", OpenSecurity = "Apri Sicurezza di Windows", CheckAgain = "Controlla di nuovo",
             };
             case "pl": return new Strings
             {
@@ -559,6 +682,9 @@ class Strings
                 Missing = "Nie znaleziono GS_game.exe.\n\nJak to naprawić: w Steam kliknij prawym przyciskiem Generation Ship → Właściwości → Zainstalowane pliki → „Zweryfikuj spójność plików gry”. Sprawdź też, czy program antywirusowy nie przeniósł pliku do kwarantanny.",
                 SafeOnStart = "Generation Ship uruchomi się w bezpiecznym trybie graficznym, ponieważ ostatnio gra zamknęła się podczas uruchamiania.\n\nCzy od tego czasu sterownik grafiki został zaktualizowany? Wypróbuj wtedy normalną grafikę – wygląda lepiej. Jeśli gra znów się zamknie, zawsze możesz wrócić do bezpiecznego trybu graficznego.",
                 KeepSafe = "Zostaw tryb bezpieczny", TryNormal = "Wypróbuj normalną grafikę", DontAsk = "Nie pytaj ponownie",
+                Blocked = "Inteligentna kontrola aplikacji w Windows blokuje Generation Ship. Zatrzymuje programy, których Microsoft jeszcze nie zna, nawet jeśli są bezpieczne.\n\nJak to naprawić:\n1. Kliknij „Otwórz Zabezpieczenia Windows”. Otworzy się „Kontrola aplikacji i przeglądarki”.\n2. Kliknij „Ustawienia inteligentnej kontroli aplikacji” i wybierz „Wyłączone”.\n3. Wróć tutaj i kliknij „Sprawdź ponownie”.\n\nUwaga: w niektórych wersjach Windows inteligentnej kontroli aplikacji nie da się ponownie włączyć bez resetowania Windows.",
+                BlockedPolicy = "Windows blokuje Generation Ship: zasady kontroli aplikacji na tym komputerze nie zezwalają na niektóre jego pliki.\n\nJak to naprawić:\n1. Kliknij „Otwórz Zabezpieczenia Windows”, a potem „Ustawienia inteligentnej kontroli aplikacji”. Jeśli jest włączona, wybierz „Wyłączone” i kliknij „Sprawdź ponownie”.\n2. Na komputerze służbowym lub szkolnym zasady ustala administrator: poproś go o zezwolenie na Generation Ship.",
+                BlockedFiles = "Zablokowane pliki", OpenSecurity = "Otwórz Zabezpieczenia Windows", CheckAgain = "Sprawdź ponownie",
             };
             default: return new Strings
             {
@@ -575,7 +701,86 @@ class Strings
                 Missing = "GS_game.exe was not found.\n\nHow to fix it: in Steam, right-click Generation Ship → Properties → Installed Files → \"Verify integrity of game files\". Also check whether your antivirus moved the file to quarantine.",
                 SafeOnStart = "Generation Ship is starting in safe graphics mode, because it closed while starting last time.\n\nHave you updated your graphics driver since then? Then try normal graphics: they look better. If the game closes again, you can always switch back to safe graphics mode.",
                 KeepSafe = "Keep safe graphics", TryNormal = "Try normal graphics", DontAsk = "Don't ask again",
+                Blocked = "Windows' Smart App Control is blocking Generation Ship. It stops programs that Microsoft doesn't know yet, even when they are safe.\n\nHow to fix it:\n1. Click \"Open Windows Security\". It opens \"App & browser control\".\n2. Click \"Smart App Control settings\" and choose \"Off\".\n3. Come back here and click \"Check again\".\n\nPlease note: on some Windows versions, Smart App Control can't be turned back on without resetting Windows.",
+                BlockedPolicy = "Windows is blocking Generation Ship: an App Control policy on this PC doesn't allow some of its files.\n\nHow to fix it:\n1. Click \"Open Windows Security\", then \"Smart App Control settings\". If it is on, choose \"Off\" and click \"Check again\".\n2. On a work or school PC, the policy is set by its administrator: ask them to allow Generation Ship.",
+                BlockedFiles = "Blocked files", OpenSecurity = "Open Windows Security", CheckAgain = "Check again",
             };
         }
     }
+}
+
+// ── Smart App Control / App Control (a copy of _Shared/Launcher/AppControl.cs) ──────────
+static class AppControl
+{
+    public const int Unknown = -1, Off = 0, On = 1, Evaluation = 2;
+
+    // Smart App Control's state: 0 off, 1 on (it blocks), 2 evaluation (it only watches)
+    public static int SmartAppState()
+    {
+        try
+        {
+            using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\CI\Policy"))
+            {
+                object v = k == null ? null : k.GetValue("VerifiedAndReputablePolicyState");
+                return v is int ? (int)v : Unknown;
+            }
+        }
+        catch (Exception) { return Unknown; }
+    }
+
+    public static string StateName(int state)
+    {
+        switch (state)
+        {
+            case Off: return "off";
+            case On: return "on";
+            case Evaluation: return "evaluation";
+            default: return "not on this Windows";
+        }
+    }
+
+    // Windows' error codes for a file refused by Smart App Control or another App Control policy
+    // (checked against Windows' own messages for them, 2026-12-01)
+    public static bool IsBlockCode(int error)
+    {
+        return error == 4551                        // "An Application Control policy has blocked this file." (0x11C7)
+            || error == 4550 || error == 4552       // the policy rolled back / invalid
+            || (error >= 4556 && error <= 4559)     // blocked: malicious, unwanted, dangerous extension, reputation service offline
+            || (error >= 4580 && error <= 4583)     // blocked: unfriendly file, reputation unavailable, explicitly denied, not WHQL
+            || error == 1260                        // ERROR_ACCESS_DISABLED_BY_POLICY (group policy, AppLocker)
+            || error == 786;                        // ERROR_ACCESS_DISABLED_NO_SAFER_UI_BY_POLICY
+    }
+
+    // The game's .exe and .dll files (the launcher itself left out) that Windows refuses to load,
+    // as paths relative to dir. Each is mapped the way Windows' loader maps it, which is when the
+    // check happens, without resolving its imports or running any of its code, then let go.
+    public static List<string> BlockedFiles(string dir)
+    {
+        var blocked = new List<string>();
+        string self = "";
+        try { self = Path.GetFullPath(Assembly.GetEntryAssembly().Location); } catch (Exception) { }
+        string root = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
+        string[] files;
+        try { files = Directory.GetFiles(root, "*", SearchOption.AllDirectories); }
+        catch (Exception) { return blocked; }
+        int probed = 0;
+        foreach (string f in files)
+        {
+            string ext = Path.GetExtension(f).ToLowerInvariant();
+            if (ext != ".exe" && ext != ".dll") continue;
+            if (string.Equals(Path.GetFullPath(f), self, StringComparison.OrdinalIgnoreCase)) continue;
+            if (++probed > 300) break;   // a game folder has a handful; never hang on a strange one
+            IntPtr h = LoadLibraryExW(f, IntPtr.Zero, DONT_RESOLVE_DLL_REFERENCES);
+            if (h != IntPtr.Zero) { FreeLibrary(h); continue; }
+            if (IsBlockCode(Marshal.GetLastWin32Error()))
+                blocked.Add(f.StartsWith(root, StringComparison.OrdinalIgnoreCase) ? f.Substring(root.Length) : Path.GetFileName(f));
+        }
+        return blocked;
+    }
+
+    const uint DONT_RESOLVE_DLL_REFERENCES = 0x00000001;
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern IntPtr LoadLibraryExW(string path, IntPtr reserved, uint flags);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    static extern bool FreeLibrary(IntPtr module);
 }
