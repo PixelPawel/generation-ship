@@ -24,7 +24,7 @@ Liquids ici valent +1⭐."
 "adv:18:name","Kultivierung","Coltivazione","Plantacja","Cultivo","Culture"
 "adv:19:effect","Lagere 2 beliebige Vorräte auf beliebigen Sektoren.","Immagazzina 2 risorse a scelta su uno o più settori.","Zmagazynuj 2 dowolne zasoby w dowolnych sektorach.","Almacena 2 suministros a elección en cualquier sector.","Stockez 2 matériels au choix sur n’importe quels secteurs."
 "adv:19:name","Holodrucker","Olostampanti","Holodrukarki","Holoimpresoras","Holo-Imprimantes"
-"adv:1:effect","Fusioniere 1:1 für jede Metals-Karte und Electrix-Karte hier. (einschließlich dieser)","Fondi 1:1 per ogni carta Metals e carta Electrix qui. (inclusa questa)","Połącz 1:1 za każdą kartę Metals i kartę Electrix tutaj. (włącznie z tą)","Fusiona 1:1 por cada carta Metals y carta Electrix aquí. (incluida esta)","Fusionnez 1:1 pour chaque carte Metals et carte Electrix ici. (y compris celle-ci)"
+"adv:1:effect","Fusioniere 1:1 für jede Metals-Karte und Electrix-Karte hier. (einschließlich dieser)","Fondi 1:1 per ogni carta Metals e carta Electrix qui. (inclusa questa)","Połącz 1:1 za każdą kartę Metals i kartę Electrix tutaj (włącznie z tą).","Fusiona 1:1 por cada carta Metals y carta Electrix aquí. (incluida esta)","Fusionnez 1:1 pour chaque carte Metals et carte Electrix ici. (y compris celle-ci)"
 "adv:1:name","Zentraler Transport","Trasporto Centrale","Transport Centralny","Transporte Central","Transport Central"
 "adv:20:effect","Lagere 2 beliebige Vorräte auf beliebigen Sektoren.","Immagazzina 2 risorse a scelta su uno o più settori.","Zmagazynuj 2 dowolne zasoby w dowolnych sektorach.","Almacena 2 suministros a elección en cualquier sector.","Stockez 2 matériels au choix sur n’importe quels secteurs."
 "adv:20:name","Holodrucker","Olostampanti","Holodrukarki","Holoimpresoras","Holo-Imprimantes"
@@ -54,7 +54,7 @@ Thrust ici valent +2⭐."
 "adv:28:name","Astra Cultura","Astra Cultura","Astra Cultura","Astra Cultura","Astra Cultura"
 "adv:29:effect","Ziehe 3.","Pesca 3.","Dobierz 3.","Roba 3.","Piochez 3."
 "adv:29:name","Zentrale KI","IA Centrale","Centralna SI","IA Central","IA Centrale"
-"adv:2:effect","Fusioniere 1:1 für jede Metals-Karte und Electrix-Karte hier. (einschließlich dieser)","Fondi 1:1 per ogni carta Metals e carta Electrix qui. (inclusa questa)","Połącz 1:1 za każdą kartę Metals i kartę Electrix tutaj. (włącznie z tą)","Fusiona 1:1 por cada carta Metals y carta Electrix aquí. (incluida esta)","Fusionnez 1:1 pour chaque carte Metals et carte Electrix ici. (y compris celle-ci)"
+"adv:2:effect","Fusioniere 1:1 für jede Metals-Karte und Electrix-Karte hier. (einschließlich dieser)","Fondi 1:1 per ogni carta Metals e carta Electrix qui. (inclusa questa)","Połącz 1:1 za każdą kartę Metals i kartę Electrix tutaj (włącznie z tą).","Fusiona 1:1 por cada carta Metals y carta Electrix aquí. (incluida esta)","Fusionnez 1:1 pour chaque carte Metals et carte Electrix ici. (y compris celle-ci)"
 "adv:2:name","Zentraler Transport","Trasporto Centrale","Transport Centralny","Transporte Central","Transport Central"
 "adv:30:effect","Ziehe 3.","Pesca 3.","Dobierz 3.","Roba 3.","Piochez 3."
 "adv:30:name","Zentrale KI","IA Centrale","Centralna SI","IA Central","IA Centrale"
@@ -77,17 +77,17 @@ Liquids tutaj są warte +1⭐.","Almacena 1 Liquids aquí.
 Liquids aquí valen +1⭐.","Stockez 1 Liquids ici.
 Liquids ici valent +1⭐."
 "adv:9:name","Gewächshaus","Serra","Szklarnie","Invernadero","Serre"
-"danger:10:effect","Jeder Spieler wählt: Verliere 2 gelagerte Vorräte oder wirf 2 Karten ab.","Ogni giocatore sceglie: Perdi 2 risorse immagazzinate o scarta 2.","Każdy gracz wybiera: Strać 2 zmagazynowane zasoby lub odrzuć 2.","Cada jugador elige: Pierde 2 suministros almacenados o descarta 2.","Chaque joueur choisit : Perdez 2 matériels stockés ou défaussez 2 cartes."
+"danger:10:effect","Jeder Spieler wählt: Verliere 2 gelagerte Vorräte oder wirf 2 Karten ab.","Ogni giocatore sceglie: Perdi 2 risorse immagazzinate o scarta 2.","Każdy gracz wybiera: Strać 2 zmagazynowane zasoby lub odrzuć 2 karty.","Cada jugador elige: Pierde 2 suministros almacenados o descarta 2.","Chaque joueur choisit : Perdez 2 matériels stockés ou défaussez 2 cartes."
 "danger:10:name","Algen-Megablüte","Megafioritura di Alghe","Zakwit Alg","Superfloración de Algas","Méga-Algues"
 "danger:10:solve","Zahle 2 Liquids pro Spieler.","Paga 2 Liquids per giocatore.","Zapłać 2 Liquids na gracza.","Paga 2 Liquids por jugador.","Payez 2 Liquids par joueur."
 "danger:11:effect","Liquids-Karten kosten +2.","Le carte Liquids costano +2.","Karty Liquids kosztują +2.","Las cartas Liquids cuestan +2.","Les cartes Liquids coûtent +2."
 "danger:11:name","Flüchtiges Leck","Perdita di Volatili","Wyciek Cieczy","Fuga Volátil","Fuite Volatile"
 "danger:11:solve","Wirf 1 Liquids-Karte pro Spieler ab.","Scarta 1 carta Liquids per giocatore.","Odrzuć 1 kartę Liquids na gracza.","Descarta 1 carta Liquids por jugador.","Défaussez 1 carte Liquids par joueur."
 "danger:12:effect","Erhalte am Ende einer Generation kein Liquids.","Non guadagnare Liquids alla fine di una generazione.","Nie zdobywaj Liquids na koniec pokolenia.","No ganes Liquids al final de una generación.","Ne gagnez pas de Liquids à la fin d’une génération."
-"danger:12:name","Wassermangel","Carenza d’Acqua","Niedobór Cieczy","Escasez de Agua","Pénurie d’Eau"
+"danger:12:name","Wassermangel","Carenza d’Acqua","Niedobór Wody","Escasez de Agua","Pénurie d’Eau"
 "danger:12:solve","Habe 3+ Liquids-Karten in 1 Sektor.","Abbi 3 o più carte Liquids in 1 settore.","Miej 3+ karty Liquids w 1 sektorze.","Ten 3 o más cartas Liquids en 1 sector.","Ayez 3 cartes Liquids ou plus dans 1 secteur."
 "danger:13:effect","Wirf 3 fortgeschrittene Sektoren im Markt ab.","Scarta 3 settori avanzati
-sul mercato.","Usuń z gry 3 zaawansowane sektory
+sul mercato.","Odrzuć 3 zaawansowane sektory
 z rynku.","Descarta 3 sectores avanzados
 del mercado.","Défaussez 3 secteurs avancés
 du marché."
@@ -96,18 +96,18 @@ du marché."
 "danger:14:effect","Du darfst keine Karten recyceln.","Non puoi riciclare carte.","Nie możesz recyklować kart.","No puedes reciclar cartas.","Vous ne pouvez pas recycler de cartes."
 "danger:14:name","Pandemie","Pandemia","Pandemia","Pandemia","Pandémie"
 "danger:14:solve","Wirf 1 Organix-Karte pro Spieler ab.","Scarta 1 carta Organix per giocatore.","Odrzuć 1 kartę Organix na gracza.","Descarta 1 carta Organix por jugador.","Défaussez 1 carte Organix par joueur."
-"danger:15:effect","Jeder Spieler zerstört 1 Karte, wenn möglich eine Organix-Karte.","Ogni giocatore distrugge 1 carta, Organix se possibile.","Każdy gracz niszczy 1 kartę, jeśli to możliwe kartę Organix.","Cada jugador destruye 1 carta, Organix si es posible.","Chaque joueur détruit 1 carte, une carte Organix si possible."
+"danger:15:effect","Jeder Spieler zerstört 1 Karte, wenn möglich eine Organix-Karte.","Ogni giocatore distrugge 1 carta, Organix se possibile.","Każdy gracz niszczy 1 kartę, jeśli to możliwe – kartę Organix.","Cada jugador destruye 1 carta, Organix si es posible.","Chaque joueur détruit 1 carte, une carte Organix si possible."
 "danger:15:name","Mutationen","Mutazioni","Mutacje","Mutaciones","Mutations"
 "danger:15:solve","Verliere 1 archivierte Karte pro Spieler.","Perdi 1 carta archiviata per giocatore.","Strać 1 zarchiwizowaną kartę na gracza.","Pierde 1 carta archivada por jugador.","Perdez 1 carte archivée par joueur."
 "danger:16:effect","Sektoren mit Organix können nicht optimiert werden.","I settori con qualsiasi Organix non possono essere ottimizzati.","Sektory z jakimkolwiek Organix nie mogą być optymalizowane.","Los sectores con cualquier Organix no pueden optimizarse.","Les secteurs avec une carte Organix ne peuvent pas être optimisés."
 "danger:16:name","Befall","Infestazione","Inwazja","Infestación","Infestation"
-"danger:16:solve","Drehe 1 offen archivierte Karte pro Spieler um.","Gira a faccia in giù 1 carta archiviata a faccia in su, per giocatore.","Odwróć 1 odkrytą zarchiwizowaną kartę na zakrytą, na gracza.","Voltea boca abajo 1 carta archivada boca arriba por jugador.","Retournez 1 carte archivée face visible en face cachée par joueur."
+"danger:16:solve","Drehe 1 offen archivierte Karte pro Spieler um.","Gira a faccia in giù 1 carta archiviata a faccia in su, per giocatore.","Zakryj 1 odkrytą zarchiwizowaną kartę na gracza.","Voltea boca abajo 1 carta archivada boca arriba por jugador.","Retournez 1 carte archivée face visible en face cachée par joueur."
 "danger:17:effect","Erhalte am Ende einer Generation kein Organix.","Non guadagnare Organix alla fine di una generazione.","Nie zdobywaj Organix na koniec pokolenia.","No ganes Organix al final de una generación.","Ne gagnez pas de Organix à la fin d’une génération."
 "danger:17:name","Pflanzenvirus","Virus Vegetale","Wirus Roślinny","Virus Vegetal","Virus Végétal"
 "danger:17:solve","Habe 3+ Organix-Karten in 1 Sektor.","Abbi 3 o più carte Organix in 1 settore.","Miej 3+ karty Organix w 1 sektorze.","Ten 3 o más cartas Organix en 1 sector.","Ayez 3 cartes Organix ou plus dans 1 secteur."
 "danger:18:effect","Organix-Karten kosten +2.","Le carte Organix costano +2.","Karty Organix kosztują +2.","Las cartas Organix cuestan +2.","Les cartes Organix coûtent +2."
 "danger:18:name","Außerirdischer Erreger","Patogeno Alieno","Obcy Patogen","Patógeno Alienígena","Pathogène Extraterrestre"
-"danger:18:solve","Drehe eine offen archivierte Karte mit 3+⭐ um.","Gira a faccia in giù una carta archiviata a faccia in su con 3+⭐.","Odwróć jedną odkrytą zarchiwizowaną kartę z 3+⭐ na zakrytą.","Voltea boca abajo una carta archivada boca arriba con 3+⭐.","Retournez face cachée une carte archivée face visible avec 3⭐ ou plus."
+"danger:18:solve","Drehe eine offen archivierte Karte mit 3+⭐ um.","Gira a faccia in giù una carta archiviata a faccia in su con 3+⭐.","Zakryj jedną odkrytą zarchiwizowaną kartę z 3+⭐.","Voltea boca abajo una carta archivada boca arriba con 3+⭐.","Retournez face cachée une carte archivée face visible avec 3⭐ ou plus."
 "danger:19:effect","Jeder Spieler wählt: Verliere 2 gelagerte Vorräte oder archivierte Karten.","Ogni giocatore sceglie: Perdi 2
 risorse immagazzinate o carte archiviate.","Każdy gracz wybiera: Strać 2
 zmagazynowane zasoby lub zarchiwizowane karty.","Cada jugador elige: Pierde 2
@@ -120,7 +120,7 @@ suministros almacenados o cartas archivadas.","Chaque joueur choisit : Perdez 2
 "danger:20:effect","Jeder Spieler zerstört
 1 Karte, wenn möglich eine Electrix-Karte.","Ogni giocatore distrugge
 1 carta, Electrix se possibile.","Każdy gracz niszczy
-1 kartę, jeśli to możliwe kartę Electrix.","Cada jugador destruye
+1 kartę, jeśli to możliwe – kartę Electrix.","Cada jugador destruye
 1 carta, Electrix si es posible.","Chaque joueur détruit
 1 carte, une carte Electrix si possible."
 "danger:20:name","Kybernetischer Psychopath","Psicopatico Cibernetico","Cybernetyczny Psychopata","Psicópata Cibernético","Psychopathe Cybernétique"
@@ -129,7 +129,7 @@ suministros almacenados o cartas archivadas.","Chaque joueur choisit : Perdez 2
 né immagazzinare risorse.","Nie możesz archiwizować kart
 ani magazynować zasobów.","No puedes archivar cartas
 ni almacenar suministros.","Vous ne pouvez pas archiver de cartes ni stocker de matériels."
-"danger:21:name","Fehlfunktion des Neuralgeräts","Malfunzionamento Neurale","Awaria Sprzętu Neuralnego","Fallo del Engranaje Neural","Dysfonctionnement Neuronal"
+"danger:21:name","Fehlfunktion des Neuralgeräts","Malfunzionamento Neurale","Awaria Mechanizmu Neuronowego","Fallo del Engranaje Neural","Dysfonctionnement Neuronal"
 "danger:21:solve","Wirf Karten im Wert von 3⭐ pro Spieler ab.","Scarta carte del valore di 3⭐ per giocatore.","Odrzuć karty o wartości 3⭐ na gracza.","Descarta cartas que valgan 3⭐ por jugador.","Défaussez des cartes valant 3⭐ par joueur."
 "danger:22:effect","Lagere 1 Electrix hier.
 Decke 1 Gefahr pro Electrix auf.","Immagazzina 1 Electrix qui.
@@ -140,7 +140,7 @@ Révélez 1 danger par Electrix."
 "danger:22:name","Systemausfall","Guasto di Sistema","Awaria Systemu","Fallo del Sistema","Panne Système"
 "danger:22:solve","Wirf 1 Electrix-Karte pro Spieler ab.","Scarta 1 carta Electrix per giocatore.","Odrzuć 1 kartę Electrix na gracza.","Descarta 1 carta Electrix por jugador.","Défaussez 1 carte Electrix par joueur."
 "danger:23:effect","Sektorkarten kosten +2.","Le carte settore costano +2.","Karty sektora kosztują +2.","Las cartas de sector cuestan +2.","Les cartes de secteur coûtent +2."
-"danger:23:name","Roboteraufstand","Rivolta dei Robot","Powstanie Robotów","Levantamiento Robótico","Soulèvement des Robots"
+"danger:23:name","Roboteraufstand","Rivolta dei Robot","Bunt Robotów","Levantamiento Robótico","Soulèvement des Robots"
 "danger:23:solve","Zahle 1 Electrix pro Spieler.","Paga 1 Electrix per giocatore.","Zapłać 1 Electrix na gracza.","Paga 1 Electrix por jugador.","Payez 1 Electrix par joueur."
 "danger:24:effect","Erhalte am Ende einer Generation kein Electrix.","Non guadagnare Electrix alla fine di una generazione.","Nie zdobywaj Electrix na koniec pokolenia.","No ganes Electrix al final de una generación.","Ne gagnez pas de Electrix à la fin d’une génération."
 "danger:24:name","Nanitenseuche","Peste di Naniti","Zaraza Nanitów","Plaga de Nanitas","Peste de Nanites"
@@ -183,9 +183,9 @@ cartas a la izquierda.","Chaque joueur passe ses cartes à gauche."
 "danger:30:effect","Jeder Spieler wirft 3 Karten ab.","Ogni giocatore scarta 3 carte.","Każdy gracz odrzuca 3 karty.","Cada jugador descarta 3 cartas.","Chaque joueur défausse 3 cartes."
 "danger:30:name","Instabiles Wurmloch","Wormhole Instabile","Niestabilny Tunel Czasoprzestrzenny","Agujero de Gusano Inestable","Trou de Ver Instable"
 "danger:30:solve","Ein beliebiger Spieler hat keine Karten auf der Hand.","Un giocatore qualsiasi non ha carte in mano.","Któryś z graczy nie ma kart na ręce.","Algún jugador no tiene cartas en la mano.","Un joueur quelconque n’a aucune carte en main."
-"danger:3:effect","Zerstöre die oberste Karte in deinem am weitesten rechts liegenden Sektor.","Distruggi la carta in cima al tuo settore più a destra.","Zniszcz wierzchnią kartę w swoim najbardziej wysuniętym na prawo sektorze.","Destruye la carta superior en tu sector más a la derecha.","Détruisez la carte du dessus dans votre secteur le plus à droite."
+"danger:3:effect","Zerstöre die oberste Karte in deinem am weitesten rechts liegenden Sektor.","Distruggi la carta in cima al tuo settore più a destra.","Zniszcz wierzchnią kartę w swoim skrajnym prawym sektorze.","Destruye la carta superior en tu sector más a la derecha.","Détruisez la carte du dessus dans votre secteur le plus à droite."
 "danger:3:name","Rumpfbruch","Falla nello Scafo","Wyłom w Kadłubie","Brecha en el Casco","Brèche de Coque"
-"danger:3:solve","Komplettiere deinen am weitesten rechts liegenden Sektor.","Completa il tuo settore più a destra.","Skompletuj swój najbardziej wysunięty na prawo sektor.","Completa tu sector más a la derecha.","Complétez votre secteur le plus à droite."
+"danger:3:solve","Komplettiere deinen am weitesten rechts liegenden Sektor.","Completa il tuo settore più a destra.","Skompletuj swój skrajny prawy sektor.","Completa tu sector más a la derecha.","Complétez votre secteur le plus à droite."
 "danger:4:effect","Du kannst keinen Dust erhalten.
 (du darfst weiterhin lagern)","Non puoi guadagnare Dust.
 (puoi comunque immagazzinare)","Nie możesz zdobywać Dust.
@@ -194,7 +194,7 @@ cartas a la izquierda.","Chaque joueur passe ses cartes à gauche."
 (vous pouvez toujours stocker)"
 "danger:4:name","Bergbauunfall","Incidente Minerario","Wypadek Górniczy","Incidente Minero","Incident Minier"
 "danger:4:solve","Optimiere einen Dust-Sektor vollständig.","Ottimizza pienamente un settore Dust.","W pełni zoptymalizuj sektor Dust.","Optimiza totalmente un sector Dust.","Optimisez entièrement un secteur Dust."
-"danger:5:effect","Zerstöre die obersten 2 Karten in deinem am weitesten links liegenden Sektor.","Distruggi le 2 carte in cima al tuo settore più a sinistra.","Zniszcz 2 wierzchnie karty w swoim najbardziej wysuniętym na lewo sektorze.","Destruye las 2 cartas superiores en tu sector más a la izquierda.","Détruisez les 2 cartes du dessus dans votre secteur le plus à gauche."
+"danger:5:effect","Zerstöre die obersten 2 Karten in deinem am weitesten links liegenden Sektor.","Distruggi le 2 carte in cima al tuo settore più a sinistra.","Zniszcz 2 wierzchnie karty w swoim skrajnym lewym sektorze.","Destruye las 2 cartas superiores en tu sector más a la izquierda.","Détruisez les 2 cartes du dessus dans votre secteur le plus à gauche."
 "danger:5:name","Beschleunigte Korrosion","Ruggine Accelerata","Przyspieszona Korozja","Oxidación Acelerada","Rouille Accélérée"
 "danger:5:solve","Optimiere einen Metals-Sektor vollständig.","Ottimizza pienamente un settore Metals.","W pełni zoptymalizuj sektor Metals.","Optimiza totalmente un sector Metals.","Optimisez entièrement un secteur Metals."
 "danger:6:effect","Du kannst keine Metals fusionieren oder erhalten. (du darfst weiterhin lagern)","Non puoi fondere né guadagnare Metals.
@@ -370,7 +370,7 @@ Navette : 1 Dust pour envoyer une carte à un joueur."
 "destination:9:name","Tau Ceti","Tau Ceti","Tau Ceti","Tau Ceti","Tau Ceti"
 "dust:Bioreactors:effect","Recycle bis zu 3 Karten, ziehe dann ebenso viele.","Ricicla fino a 3 carte, poi pesca altrettante.","Zrecykluj do 3 kart, następnie dobierz tyle samo.","Recicla hasta 3 cartas, luego roba esa cantidad.","Recyclez jusqu’à 3 cartes, puis piochez autant."
 "dust:Bioreactors:name","Bioreaktor","Bioreattore","Bioreaktor","Biorreactor","Bioréacteurs"
-"dust:Cargo Bays:effect","Decke bis zu 3 Sektoren auf. Du darfst auf einen bieten.","Rivela fino a 3 settori. Puoi fare un’offerta per uno.","Odkryj do 3 sektorów. Możesz licytować o jeden z nich.","Revela hasta 3 sectores. Puedes pujar por uno.","Révélez jusqu’à 3 secteurs. Vous pouvez enchérir sur l’un d’eux."
+"dust:Cargo Bays:effect","Decke bis zu 3 Sektoren auf. Du darfst auf einen bieten.","Rivela fino a 3 settori. Puoi fare un’offerta per uno.","Odkryj do 3 sektorów. Możesz rozpocząć licytację jednego z nich.","Revela hasta 3 sectores. Puedes pujar por uno.","Révélez jusqu’à 3 secteurs. Vous pouvez enchérir sur l’un d’eux."
 "dust:Cargo Bays:name","Frachträume","Stive da Carico","Ładownie","Bodegas de Carga","Soutes à Cargo"
 "dust:Habitation Ring:effect","Erhalte 6 Dust.","Guadagna 6 Dust.","Zdobądź 6 Dust.","Gana 6 Dust.","Gagnez 6 Dust."
 "dust:Habitation Ring:name","Wohnring","Anello Abitativo","Pierścień Mieszkalny","Anillo de Habitación","Anneau d’Habitation"
@@ -382,7 +382,7 @@ Navette : 1 Dust pour envoyer une carte à un joueur."
 "dust:Simulators:name","Simulatoren","Simulatori","Symulatory","Simuladores","Simulateurs"
 "expedition:10:effect","Ziehe 3. Archiviere bis zu 3 Karten offen unter diesem Sektor.","Pesca 3. Archivia fino a 3 carte a faccia in su sotto questo settore.","Dobierz 3. Zarchiwizuj do 3 kart odkrytych pod tym sektorem.","Roba 3. Archiva hasta 3 cartas boca arriba bajo este sector.","Piochez 3. Archivez jusqu’à 3 cartes face visible sous ce secteur."
 "expedition:10:name","DNA-Formung","Scultura del DNA","Rzeźbienie DNA","Escultura de ADN","Sculpture ADN"
-"expedition:11:effect","Erhalte 1⭐ pro Organix-Karte. (einschließlich dieser)","Guadagna 1⭐ per ogni carta Organix. (inclusa questa)","Zdobądź 1⭐ za każdą kartę Organix. (włącznie z tą)","Gana 1⭐ por cada carta Organix. (incluida esta)","Gagnez 1⭐ par carte Organix.
+"expedition:11:effect","Erhalte 1⭐ pro Organix-Karte. (einschließlich dieser)","Guadagna 1⭐ per ogni carta Organix. (inclusa questa)","Zdobądź 1⭐ za każdą kartę Organix (włącznie z tą).","Gana 1⭐ por cada carta Organix. (incluida esta)","Gagnez 1⭐ par carte Organix.
 (y compris celle-ci)"
 "expedition:11:name","Kompatible Welt","Mondo Compatibile","Biokompatybilny Świat","Mundo Compatible","Monde Compatible"
 "expedition:12:effect","Erhalte 3⭐ pro Sektor mit 2+ archivierten Karten.","Guadagna 3⭐ per ogni settore con 2 o più carte archiviate.","Zdobądź 3⭐ za każdy sektor z 2+ zarchiwizowanymi kartami.","Gana 3⭐ por cada sector con 2 o más cartas archivadas.","Gagnez 3⭐ par secteur avec 2 cartes archivées ou plus."
@@ -391,9 +391,9 @@ Navette : 1 Dust pour envoyer une carte à un joueur."
 "expedition:13:name","Äon-Arche","Arca degli Eoni","Arka Eonów","Arca del Eón","Arche des Éons"
 "expedition:14:effect","Erhalte 1⭐ pro verdeckt archivierter Karte.","Guadagna 1⭐ per ogni carta archiviata a faccia in giù.","Zdobądź 1⭐ za każdą zakrytą zarchiwizowaną kartę.","Gana 1⭐ por cada carta archivada boca abajo.","Gagnez 1⭐ par carte archivée face cachée."
 "expedition:14:name","Wolkenkolonie","Colonia delle Nuvole","Kolonia Chmur","Colonia de las Nubes","Colonie des Nuages"
-"expedition:15:effect","Erhalte 1 Electrix, wenn du eine Expedition kaufst.","Guadagna 1 Electrix quando acquisti una spedizione.","Zdobądź 1 Electrix, gdy kupujesz ekspedycję.","Gana 1 Electrix cuando compras una expedición.","Gagnez 1 Electrix quand vous achetez une expédition."
+"expedition:15:effect","Erhalte 1 Electrix, wenn du eine Expedition kaufst.","Guadagna 1 Electrix quando acquisti una spedizione.","Zdobądź 1 Electrix, gdy kupisz ekspedycję.","Gana 1 Electrix cuando compras una expedición.","Gagnez 1 Electrix quand vous achetez une expédition."
 "expedition:15:name","Industrielle Wiege","Culla Industriale","Kolebka Przemysłu","Cuna Industrial","Berceau Industriel"
-"expedition:16:effect","Erhalte 1⭐ pro Electrix-Karte. (einschließlich dieser)","Guadagna 1⭐ per ogni carta Electrix. (inclusa questa)","Zdobądź 1⭐ za każdą kartę Electrix. (włącznie z tą)","Gana 1⭐ por cada carta Electrix. (incluida esta)","Gagnez 1⭐ par carte Electrix.
+"expedition:16:effect","Erhalte 1⭐ pro Electrix-Karte. (einschließlich dieser)","Guadagna 1⭐ per ogni carta Electrix. (inclusa questa)","Zdobądź 1⭐ za każdą kartę Electrix (włącznie z tą).","Gana 1⭐ por cada carta Electrix. (incluida esta)","Gagnez 1⭐ par carte Electrix.
 (y compris celle-ci)"
 "expedition:16:name","Schwarmbewusstsein","Mente Alveare","Umysł Ula","Mente Colmena","Esprit de Ruche"
 "expedition:17:effect","Erhalte 3⭐ pro komplettem und vollständig optimiertem Sektor.","Guadagna 3⭐ per ogni settore completo e pienamente ottimizzato.","Zdobądź 3⭐ za każdy kompletny i w pełni zoptymalizowany sektor.","Gana 3⭐ por cada sector completo y totalmente optimizado.","Gagnez 3⭐ par secteur complet et entièrement optimisé."
@@ -410,7 +410,7 @@ Navette : 1 Dust pour envoyer une carte à un joueur."
 "expedition:21:name","Polarplanet","Pianeta Polare","Planeta Polarna","Planeta Polar","Planète Polaire"
 "expedition:22:effect","Erhalte 2⭐ pro Sektor mit 1+ Liquids-Karte.","Guadagna 2⭐ per ogni settore con 1 o più carte Liquids.","Zdobądź 2⭐ za każdy sektor z 1+ kartą Liquids.","Gana 2⭐ por cada sector con 1 o más cartas Liquids.","Gagnez 2⭐ par secteur avec 1 carte Liquids ou plus."
 "expedition:22:name","Wasserwelt","Mondo Acquatico","Wodny Świat","Mundo Acuático","Monde Aquatique"
-"expedition:23:effect","Erhalte 2⭐ pro Metals-Karte in einem deiner Sektoren. (einschließlich dieser)","Guadagna 2⭐ per ogni carta Metals in uno dei tuoi settori. (inclusa questa)","Zdobądź 2⭐ za każdą kartę Metals w jednym z twoich sektorów. (włącznie z tą)","Gana 2⭐ por cada carta Metals en uno de tus sectores.
+"expedition:23:effect","Erhalte 2⭐ pro Metals-Karte in einem deiner Sektoren. (einschließlich dieser)","Guadagna 2⭐ per ogni carta Metals in uno dei tuoi settori. (inclusa questa)","Zdobądź 2⭐ za każdą kartę Metals w jednym ze swoich sektorów (włącznie z tą).","Gana 2⭐ por cada carta Metals en uno de tus sectores.
 (incluida esta)","Gagnez 2⭐ par carte Metals dans l’un de vos secteurs.
 (y compris celle-ci)"
 "expedition:23:name","Selbstreplikation","Autoreplicazione","Samoreplikacja","Autorreplicación","Auto-Réplication"
@@ -419,7 +419,7 @@ Navette : 1 Dust pour envoyer une carte à un joueur."
 "expedition:25:effect","Erhalte 2⭐ pro Sektor mit 2+ gelagerten Vorräten.","Guadagna 2⭐ per ogni settore con 2 o più risorse immagazzinate.","Zdobądź 2⭐ za każdy sektor z 2+ zmagazynowanymi zasobami.","Gana 2⭐ por cada sector con 2 o más suministros almacenados.","Gagnez 2⭐ par secteur avec 2 matériels stockés ou plus."
 "expedition:25:name","Handelshafen","Porto Commerciale","Port Handlowy","Puerto Comercial","Port Commercial"
 "expedition:26:effect","Recycle beliebige Karten von 1 Sektor und lagere die Vorräte auf demselben Sektor.","Ricicla un numero qualsiasi di carte da 1 settore e immagazzina le risorse su quel settore.","Zrecykluj dowolne karty z 1 sektora i zmagazynuj zasoby w tym sektorze.","Recicla cualquier cantidad de cartas de 1 sector y almacena los suministros en ese sector.","Recyclez n’importe quelles cartes d’un secteur et stockez les matériels sur ce secteur."
-"expedition:26:name","Kaldera-Kolonie","Colonia della Caldera","Kolonia Kaldery","Colonia de la Caldera","Colonie de la Caldeira"
+"expedition:26:name","Kaldera-Kolonie","Colonia della Caldera","Kolonia w Kalderze","Colonia de la Caldera","Colonie de la Caldeira"
 "expedition:2:effect","Erhalte 2⭐ pro (Star Card).
 (Jede Karte mit aufgedrucktem ⭐)","Guadagna 2⭐ per ogni carta (Star Card).
 (Qualsiasi carta con ⭐ stampata)","Zdobądź 2⭐ za każdą kartę (Star Card).
@@ -427,19 +427,19 @@ Navette : 1 Dust pour envoyer une carte à un joueur."
 (Una carta con ⭐ impreso)","Gagnez 2⭐ par carte (Star Card).
 (Toute carte avec ⭐ imprimée)"
 "expedition:2:name","Erde 2.0","Terra 2.0","Ziemia 2.0","Tierra 2.0","Terre 2.0"
-"expedition:3:effect","Erhalte 2 ⭐ pro Thrust-Karte. (einschließlich dieser)","Guadagna 2 ⭐ per ogni carta Thrust. (inclusa questa)","Zdobądź 2 ⭐ za każdą kartę Thrust. (włącznie z tą)","Gana 2 ⭐ por cada carta Thrust. (incluida esta)","Gagnez 2⭐ par carte Thrust.
+"expedition:3:effect","Erhalte 2 ⭐ pro Thrust-Karte. (einschließlich dieser)","Guadagna 2 ⭐ per ogni carta Thrust. (inclusa questa)","Zdobądź 2 ⭐ za każdą kartę Thrust (włącznie z tą).","Gana 2 ⭐ por cada carta Thrust. (incluida esta)","Gagnez 2⭐ par carte Thrust.
 (y compris celle-ci)"
 "expedition:3:name","Exodus-Flotten","Flotte dell’Esodo","Floty Exodusu","Flotas del Éxodo","Flottes de l’Exode"
 "expedition:4:effect","Kopiere bis zu 6⭐ von der obersten Karte in jedem Sektor.","Copia fino a 6⭐ dalla carta in cima a ogni settore.","Skopiuj do 6⭐ z wierzchniej karty w każdym sektorze.","Copia hasta 6⭐ de la carta superior en cada sector.","Copiez jusqu’à 6⭐ de la carte du dessus dans chaque secteur."
 "expedition:4:name","Äquatorialer Superloop","Superloop Equatoriale","Równikowy Superloop","Superbucle Ecuatorial","Superboucle Équatoriale"
 "expedition:5:effect","Erhalte 3⭐ pro unterschiedlicher Expeditionsfarbe.","Guadagna 3⭐ per ogni colore di spedizione diverso.","Zdobądź 3⭐ za każdy różny kolor ekspedycji.","Gana 3⭐ por cada color de expedición diferente.","Gagnez 3⭐ par couleur d’expédition différente."
 "expedition:5:name","Vergnügungsplanet","Pianeta del Piacere","Planeta Przyjemności","Planeta del Placer","Planète du Plaisir"
-"expedition:6:effect","Ziehe 1, wenn du eine Expedition kaufst.","Pesca 1 quando acquisti una spedizione.","Dobierz 1, gdy kupujesz ekspedycję.","Roba 1 cuando compras una expedición.","Piochez 1 quand vous achetez une expédition."
+"expedition:6:effect","Ziehe 1, wenn du eine Expedition kaufst.","Pesca 1 quando acquisti una spedizione.","Dobierz 1, gdy kupisz ekspedycję.","Roba 1 cuando compras una expedición.","Piochez 1 quand vous achetez une expédition."
 "expedition:6:name","Galaktische Hauptstadt","Capitale Galattica","Galaktyczna Stolica","Capital Galáctica","Capitale Galactique"
 "expedition:7:effect","Recycle und archiviere bis zu 4 Karten verdeckt. Du darfst die recycelten Vorräte lagern.","Ricicla e archivia fino a 4 carte a faccia in giù. Puoi immagazzinare le risorse riciclate.","Zrecykluj i zarchiwizuj do 4 kart zakrytych. Możesz zmagazynować zrecyklowane zasoby.","Recicla y archiva hasta 4 cartas boca abajo. Puedes almacenar los suministros reciclados.","Recyclez et archivez jusqu’à 4 cartes face cachée.
 Vous pouvez stocker les matériels recyclés."
 "expedition:7:name","Terraformter Planet","Pianeta Terraformato","Terraformowana Planeta","Planeta Terraformado","Planète Terraformée"
-"expedition:8:effect","Archiviere 1 Karte offen oder verdeckt, wenn du eine Expedition kaufst.","Archivia 1 carta a faccia in su o in giù quando acquisti una spedizione.","Zarchiwizuj 1 kartę odkrytą lub zakrytą, gdy kupujesz ekspedycję.","Archiva 1 carta boca arriba o boca abajo cuando compras una expedición.","Archivez 1 carte face visible ou face cachée quand vous achetez une expédition."
+"expedition:8:effect","Archiviere 1 Karte offen oder verdeckt, wenn du eine Expedition kaufst.","Archivia 1 carta a faccia in su o in giù quando acquisti una spedizione.","Zarchiwizuj 1 kartę odkrytą lub zakrytą, gdy kupisz ekspedycję.","Archiva 1 carta boca arriba o boca abajo cuando compras una expedición.","Archivez 1 carte face visible ou face cachée quand vous achetez une expédition."
 "expedition:8:name","Galaktisches Museum","Museo Galattico","Muzeum Galaktyczne","Museo Galáctico","Musée Galactique"
 "expedition:9:effect","Ziehe 6. Archiviere bis zu 6 Karten verdeckt.","Pesca 6. Archivia fino a 6 carte a faccia in giù.","Dobierz 6. Zarchiwizuj do 6 kart zakrytych.","Roba 6. Archiva hasta 6 cartas boca abajo.","Piochez 6. Archivez jusqu’à 6 cartes face cachée."
 "expedition:9:name","Persönlichkeitsbibliothek","Personalità","Biblioteka Osobowości","Personalidades","Personnalités"
@@ -530,12 +530,12 @@ Si este sector está totalmente optimizado, gana 2 Organix en su lugar.","Gagnez
 "tech:128:effect","Wenn du einen Sektor komplettierst, erhalte 1 Thrust.","Quando completi un settore, guadagna 1 Thrust.","Gdy kompletujesz sektor, zdobądź 1 Thrust.","Cuando completas un sector, gana 1 Thrust extra.","Quand vous complétez un secteur, gagnez 1 Thrust."
 "tech:128:name","1-G-Schub","Spinta 1-G","Ciąg 1-G","Empuje 1-G","Poussée 1-G"
 "tech:129:effect","Lagere für jede Karte hier 1 Vorrat dieser Farbe auf diesem Sektor (auch für diese Karte).","Per ogni carta qui, immagazzina 1 risorsa di quel colore su questo settore.
-(inclusa questa)","Za każdą kartę tutaj zmagazynuj 1 zasób jej koloru w tym sektorze. (włącznie z tą)","Por cada carta aquí, almacena 1 suministro de ese color en este sector (incluida esta).","Pour chaque carte ici, stockez 1 matériel de cette couleur sur ce secteur (y compris celle-ci)."
+(inclusa questa)","Za każdą kartę tutaj zmagazynuj 1 zasób jej koloru w tym sektorze (włącznie z tą).","Por cada carta aquí, almacena 1 suministro de ese color en este sector (incluida esta).","Pour chaque carte ici, stockez 1 matériel de cette couleur sur ce secteur (y compris celle-ci)."
 "tech:129:name","Replikatoren","Replicatori","Replikatory","Replicadores","Réplicateurs"
 "tech:12:effect","Wenn dieser Sektor neu ist, erhalte 3 Dust.","Se questo settore è nuovo, guadagna 3 Dust.","Jeśli ten sektor jest nowy, zdobądź 3 Dust.","Si este sector es nuevo, gana 3 Dust extra.","Si ce secteur est neuf, gagnez 3 Dust."
 "tech:12:name","Hangar","Hangar","Hangary","Hangares","Hangars"
 "tech:130:effect","Lagere für jede Karte hier 1 Vorrat dieser Farbe auf diesem Sektor (auch für diese Karte).","Per ogni carta qui, immagazzina 1 risorsa di quel colore su questo settore.
-(inclusa questa)","Za każdą kartę tutaj zmagazynuj 1 zasób jej koloru w tym sektorze. (włącznie z tą)","Por cada carta aquí, almacena 1 suministro de ese color en este sector (incluida esta).","Pour chaque carte ici, stockez 1 matériel de cette couleur sur ce secteur (y compris celle-ci)."
+(inclusa questa)","Za każdą kartę tutaj zmagazynuj 1 zasób jej koloru w tym sektorze (włącznie z tą).","Por cada carta aquí, almacena 1 suministro de ese color en este sector (incluida esta).","Pour chaque carte ici, stockez 1 matériel de cette couleur sur ce secteur (y compris celle-ci)."
 "tech:130:name","Replikatoren","Replicatori","Replikatory","Replicadores","Réplicateurs"
 "tech:131:effect","Recycle 2, archiviere sie verdeckt unter diesem Sektor, ziehe dann 2.","Ricicla 2, archiviale a faccia in giù sotto questo settore, poi pesca 2.","Zrecykluj 2, zarchiwizuj je zakryte pod tym sektorem, następnie dobierz 2.","Recicla 2, archívalas boca abajo bajo este sector, luego roba 2.","Recyclez 2, archivez-les face cachée sous ce secteur, puis piochez 2."
 "tech:131:name","Verschränktes Funkgerät","Radio a Entanglement","Radio Splątania Kwantowego","Radio Entrelazada","Radio Intriquée"
@@ -555,9 +555,9 @@ Si este sector está totalmente optimizado, gana 2 Organix en su lugar.","Gagnez
 12⭐","Si vous avez 6 secteurs complets :
 12⭐"
 "tech:137:name","Atmosphärenprozessor","Processore Atmosferico","Procesor Atmosfery","Procesador de Atmósfera","Processeur Atmosphérique"
-"tech:13:effect","Decke 1 Sektor auf, erhalte 1 Vorrat dieser Farbe. Du darfst darauf bieten.","Rivela 1 settore, guadagna 1 risorsa di quel colore. Puoi fare un’offerta per esso.","Odkryj 1 sektor, zdobądź 1 zasób tego koloru. Możesz o niego licytować.","Revela 1 sector, gana 1 suministro de ese color. Puedes pujar por él.","Révélez 1 secteur, gagnez 1 matériel de cette couleur. Vous pouvez enchérir dessus."
+"tech:13:effect","Decke 1 Sektor auf, erhalte 1 Vorrat dieser Farbe. Du darfst darauf bieten.","Rivela 1 settore, guadagna 1 risorsa di quel colore. Puoi fare un’offerta per esso.","Odkryj 1 sektor i zdobądź 1 zasób w jego kolorze. Możesz rozpocząć jego licytację.","Revela 1 sector, gana 1 suministro de ese color. Puedes pujar por él.","Révélez 1 secteur, gagnez 1 matériel de cette couleur. Vous pouvez enchérir dessus."
 "tech:13:name","Uralte Luftschleuse","Portello Antico","Starożytna Śluza","Esclusa Antigua","Sas Ancien"
-"tech:14:effect","Decke 1 Sektor auf, erhalte 1 Vorrat dieser Farbe. Du darfst darauf bieten.","Rivela 1 settore, guadagna 1 risorsa di quel colore. Puoi fare un’offerta per esso.","Odkryj 1 sektor, zdobądź 1 zasób tego koloru. Możesz o niego licytować.","Revela 1 sector, gana 1 suministro de ese color. Puedes pujar por él.","Révélez 1 secteur, gagnez 1 matériel de cette couleur. Vous pouvez enchérir dessus."
+"tech:14:effect","Decke 1 Sektor auf, erhalte 1 Vorrat dieser Farbe. Du darfst darauf bieten.","Rivela 1 settore, guadagna 1 risorsa di quel colore. Puoi fare un’offerta per esso.","Odkryj 1 sektor i zdobądź 1 zasób w jego kolorze. Możesz rozpocząć jego licytację.","Revela 1 sector, gana 1 suministro de ese color. Puedes pujar por él.","Révélez 1 secteur, gagnez 1 matériel de cette couleur. Vous pouvez enchérir dessus."
 "tech:14:name","Uralte Luftschleuse","Portello Antico","Starożytna Śluza","Esclusa Antigua","Sas Ancien"
 "tech:15:effect","Archiviere 1 Karte verdeckt unter diesem Sektor, ziehe dann 1.","Archivia 1 carta a faccia in giù sotto questo settore, poi pesca 1.","Zarchiwizuj 1 kartę zakrytą pod tym sektorem, następnie dobierz 1.","Archiva 1 carta boca abajo bajo este sector, luego roba 1.","Archivez 1 carte face cachée sous ce secteur, puis piochez 1."
 "tech:15:name","Chemischer Synthesizer","Sintetizzatore Chimico","Syntezator Chemiczny","Sintetizador Químico","Synthétiseur Chimique"
@@ -610,10 +610,10 @@ Si este sector está totalmente optimizado, almacena 1 Metals extra.","Fusionnez
 "tech:36:effect","Recycle 1, aber erhalte den Vorrat zweimal.","Ricicla 1, ma guadagna la risorsa due volte.","Zrecykluj 1, ale zdobądź zasób dwa razy.","Recicla 1, pero gana el suministro dos veces.","Recyclez 1, mais gagnez le matériel deux fois."
 "tech:36:name","Reinigungsroboter","Robot Pulitore","Robot Sprzątający","Robot de Limpieza","Robot Nettoyeur"
 "tech:37:effect","Decke 2 Expeditionen auf. Du darfst auf 1 bieten.","Rivela 2 spedizioni.
-Puoi fare un’offerta per 1.","Odkryj 2 ekspedycje. Możesz licytować o 1.","Revela 2 expediciones. Puedes pujar por 1.","Révélez 2 expéditions. Vous pouvez enchérir sur 1."
+Puoi fare un’offerta per 1.","Odkryj 2 ekspedycje. Możesz rozpocząć licytację jednej z nich.","Revela 2 expediciones. Puedes pujar por 1.","Révélez 2 expéditions. Vous pouvez enchérir sur 1."
 "tech:37:name","Tiefraumradar","Radar dello Spazio","Radar Kosmosu","Radar del Espacio Profundo","Radar de l’Espace"
 "tech:38:effect","Decke 2 Expeditionen auf. Du darfst auf 1 bieten.","Rivela 2 spedizioni.
-Puoi fare un’offerta per 1.","Odkryj 2 ekspedycje. Możesz licytować o 1.","Revela 2 expediciones. Puedes pujar por 1.","Révélez 2 expéditions. Vous pouvez enchérir sur 1."
+Puoi fare un’offerta per 1.","Odkryj 2 ekspedycje. Możesz rozpocząć licytację jednej z nich.","Revela 2 expediciones. Puedes pujar por 1.","Révélez 2 expéditions. Vous pouvez enchérir sur 1."
 "tech:38:name","Tiefraumradar","Radar dello Spazio","Radar Kosmosu","Radar del Espacio Profundo","Radar de l’Espace"
 "tech:39:effect","Wenn dieser Sektor neu ist, recycle bis zu 2, ziehe dann ebenso viele.","Se questo settore è nuovo, ricicla fino a 2, poi pesca altrettante.","Jeśli ten sektor jest nowy, zrecykluj do 2, następnie dobierz tyle samo.","Si este sector es nuevo, recicla hasta 2, luego roba esa cantidad.","Si ce secteur est neuf, recyclez jusqu’à 2, puis piochez autant."
 "tech:39:name","Robotische Arbeitskräfte","Manodopera Robotica","Robotyczna Siła Robocza","Mano de Obra Robótica","Main-d’Œuvre Robotique"
@@ -621,9 +621,9 @@ Puoi fare un’offerta per 1.","Odkryj 2 ekspedycje. Możesz licytować o 1.","R
 "tech:3:name","Aufblasbare Habitate","Habitat Gonfiabili","Nadmuchiwane Habitaty","Hábitats Inflables","Habitats Gonflables"
 "tech:40:effect","Wenn dieser Sektor neu ist, recycle bis zu 2, ziehe dann ebenso viele.","Se questo settore è nuovo, ricicla fino a 2, poi pesca altrettante.","Jeśli ten sektor jest nowy, zrecykluj do 2, następnie dobierz tyle samo.","Si este sector es nuevo, recicla hasta 2, luego roba esa cantidad.","Si ce secteur est neuf, recyclez jusqu’à 2, puis piochez autant."
 "tech:40:name","Robotische Arbeitskräfte","Manodopera Robotica","Robotyczna Siła Robocza","Mano de Obra Robótica","Main-d’Œuvre Robotique"
-"tech:41:effect","Decke 1 Sektor auf, erhalte 1 Vorrat dieser Farbe. Du darfst darauf bieten.","Rivela 1 settore, guadagna 1 risorsa di quel colore. Puoi fare un’offerta per esso.","Odkryj 1 sektor, zdobądź 1 zasób tego koloru. Możesz o niego licytować.","Revela 1 sector, gana 1 suministro de ese color. Puedes pujar por él.","Révélez 1 secteur, gagnez 1 matériel de cette couleur. Vous pouvez enchérir dessus."
+"tech:41:effect","Decke 1 Sektor auf, erhalte 1 Vorrat dieser Farbe. Du darfst darauf bieten.","Rivela 1 settore, guadagna 1 risorsa di quel colore. Puoi fare un’offerta per esso.","Odkryj 1 sektor i zdobądź 1 zasób w jego kolorze. Możesz rozpocząć jego licytację.","Revela 1 sector, gana 1 suministro de ese color. Puedes pujar por él.","Révélez 1 secteur, gagnez 1 matériel de cette couleur. Vous pouvez enchérir dessus."
 "tech:41:name","Transform. Rumpf","Scafo Trasformabile","Przekształcalny Kadłub","Casco Transformable","Coque Transformable"
-"tech:42:effect","Decke 1 Sektor auf, erhalte 1 Vorrat dieser Farbe. Du darfst darauf bieten.","Rivela 1 settore, guadagna 1 risorsa di quel colore. Puoi fare un’offerta per esso.","Odkryj 1 sektor, zdobądź 1 zasób tego koloru. Możesz o niego licytować.","Revela 1 sector, gana 1 suministro de ese color. Puedes pujar por él.","Révélez 1 secteur, gagnez 1 matériel de cette couleur. Vous pouvez enchérir dessus."
+"tech:42:effect","Decke 1 Sektor auf, erhalte 1 Vorrat dieser Farbe. Du darfst darauf bieten.","Rivela 1 settore, guadagna 1 risorsa di quel colore. Puoi fare un’offerta per esso.","Odkryj 1 sektor i zdobądź 1 zasób w jego kolorze. Możesz rozpocząć jego licytację.","Revela 1 sector, gana 1 suministro de ese color. Puedes pujar por él.","Révélez 1 secteur, gagnez 1 matériel de cette couleur. Vous pouvez enchérir dessus."
 "tech:42:name","Transform. Rumpf","Scafo Trasformabile","Przekształcalny Kadłub","Casco Transformable","Coque Transformable"
 "tech:43:effect","⭐","⭐","⭐","⭐","⭐"
 "tech:43:name","Frachtkapseln","Capsule da Carico","Kapsuły Transportowe","Cápsulas de Carga","Capsules Cargo"
@@ -649,9 +649,9 @@ Puoi fare un’offerta per 1.","Odkryj 2 ekspedycje. Możesz licytować o 1.","R
 "tech:52:name","Atmokontrollsystem","Controllo Atmosferico","Kontrola Atmosfery","Control Atmosférico","Contrôle Atmosphérique"
 "tech:53:effect","Wenn dieser Sektor neu ist, ziehe 1.","Se questo settore è nuovo, pesca 1.","Jeśli ten sektor jest nowy, dobierz 1.","Si este sector es nuevo, roba 1.","Si ce secteur est neuf, piochez 1."
 "tech:53:name","Atmokontrollsystem","Controllo Atmosferico","Kontrola Atmosfery","Control Atmosférico","Contrôle Atmosphérique"
-"tech:54:effect","Decke 1 Expedition auf. Du darfst darauf bieten.","Rivela 1 spedizione. Puoi fare un’offerta per essa.","Odkryj 1 ekspedycję. Możesz o nią licytować.","Revela 1 expedición. Puedes pujar por ella.","Révélez 1 expédition. Vous pouvez enchérir dessus."
+"tech:54:effect","Decke 1 Expedition auf. Du darfst darauf bieten.","Rivela 1 spedizione. Puoi fare un’offerta per essa.","Odkryj 1 ekspedycję. Możesz rozpocząć jej licytację.","Revela 1 expedición. Puedes pujar por ella.","Révélez 1 expédition. Vous pouvez enchérir dessus."
 "tech:54:name","Eisabbau","Estrazione di Ghiaccio","Wydobycie Lodu","Minería de Hielo","Extraction de Glace"
-"tech:55:effect","Decke 1 Expedition auf. Du darfst darauf bieten.","Rivela 1 spedizione. Puoi fare un’offerta per essa.","Odkryj 1 ekspedycję. Możesz o nią licytować.","Revela 1 expedición. Puedes pujar por ella.","Révélez 1 expédition. Vous pouvez enchérir dessus."
+"tech:55:effect","Decke 1 Expedition auf. Du darfst darauf bieten.","Rivela 1 spedizione. Puoi fare un’offerta per essa.","Odkryj 1 ekspedycję. Możesz rozpocząć jej licytację.","Revela 1 expedición. Puedes pujar por ella.","Révélez 1 expédition. Vous pouvez enchérir dessus."
 "tech:55:name","Eisabbau","Estrazione di Ghiaccio","Wydobycie Lodu","Minería de Hielo","Extraction de Glace"
 "tech:56:effect","Ziehe 2, recycle 1 davon.","Pesca 2, riciclane 1.","Dobierz 2, zrecykluj 1 z nich.","Roba 2, recicla 1 de ellas.","Piochez 2, recyclez-en 1."
 "tech:56:name","Medizinisches Zentrum","Centro Medico","Centrum Medyczne","Centro Médico","Centre Médical"
@@ -669,15 +669,13 @@ Puoi fare un’offerta per 1.","Odkryj 2 ekspedycje. Możesz licytować o 1.","R
 "tech:61:name","Bodenerzeuger","Generatore di Suolo","Generator Gleby","Generador de Suelo","Générateur de Sol"
 "tech:62:effect","Wenn du eine Liquids-Karte platzierst, ziehe 1.
 (auch bei dieser Karte)","Quando posizioni Liquids: Pesca 1.
-(inclusa questa)","Gdy umieszczasz Liquids: dobierz 1.
-(włącznie z tą)","Cuando coloques Liquids: roba 1.
+(inclusa questa)","Gdy umieszczasz Liquids: dobierz 1 (włącznie z tą).","Cuando coloques Liquids: roba 1.
 (incluida esta)","Quand vous posez Liquids : Piochez 1.
 (y compris celle-ci)"
 "tech:62:name","Biodome","Biodomi","Biokopuły","Biodomos","Biodômes"
 "tech:63:effect","Wenn du eine Liquids-Karte platzierst, ziehe 1.
 (auch bei dieser Karte)","Quando posizioni Liquids: Pesca 1.
-(inclusa questa)","Gdy umieszczasz Liquids: dobierz 1.
-(włącznie z tą)","Cuando coloques Liquids: roba 1.
+(inclusa questa)","Gdy umieszczasz Liquids: dobierz 1 (włącznie z tą).","Cuando coloques Liquids: roba 1.
 (incluida esta)","Quand vous posez Liquids : Piochez 1.
 (y compris celle-ci)"
 "tech:63:name","Biodome","Biodomi","Biokopuły","Biodomos","Biodômes"
