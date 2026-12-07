@@ -3,3 +3,4 @@ uvicorn[standard]==0.32.*
 tzdata
 google-auth==2.*       # the company calendar: a service account writes into Google Calendar
 requests==2.*
+anthropic>=2.17,<3    # the dashboards' chat (hub_chat.py): Claude Haiku 5.5 / Sonnet 5.5

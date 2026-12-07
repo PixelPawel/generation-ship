@@ -20,6 +20,7 @@ script columns are filled here ("auto").
     GET    /v1/hub/metrics?keys=&days= | POST {day, values: {key: number}}   daily numbers
     GET    /v1/hub/dash                        everything the dashboards show (hub_dash.py)
     POST   /v1/hub/collect?only=  | GET        run the collectors (daily timer) / their last runs (hub_collect.py)
+    POST   /v1/hub/chat ...                    the dashboards' read-only assistant (hub_chat.py)
 """
 import hmac
 import json
@@ -661,7 +662,9 @@ def collect_status(x_hub_token: str | None = Header(None)) -> dict:
 from .hub_calendar import router as _calendar_router  # noqa: E402  (the company calendar and its .ics feeds)
 from .hub_mail import router as _mail_router  # noqa: E402  (the team's Gmail drives the outreach funnel)
 from .store import router as _store_router  # noqa: E402  (the store: Stripe Checkout, orders; public)
+from .hub_chat import router as _chat_router  # noqa: E402  (the dashboards' read-only assistant; ANTHROPIC_API_KEY)
 
 router.include_router(_calendar_router)
 router.include_router(_mail_router)
 router.include_router(_store_router)
+router.include_router(_chat_router)
