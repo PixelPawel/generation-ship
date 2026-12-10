@@ -2,9 +2,11 @@
 daily numbers, calendar, dashboards, outreach mail sync) and from a knowledge pack (rules, card texts, product facts)
 uploaded from the PC by tools/build_chat_knowledge.py.
 
-    POST   /v1/hub/chat  {thread_id?, message, model?: "auto"|"sonnet"}
+    POST   /v1/hub/chat  {thread_id?, message, model?: "auto"|"sonnet", can_propose?: true}
                -> {thread_id, answer (markdown), model_used, escalated, escalation_reason, cost_usd, month_cost_usd,
-                   tools_used}
+                   tools_used, proposals: [{title, notes, assignee, game, due}]}
+               can_propose (sent by the hub): the propose_tasks tool is offered; its suggestions come back as
+               proposals, which the hub shows as cards to confirm. Nothing is written here.
     GET    /v1/hub/chat/threads              the asking person's recent threads (X-Hub-User)
     GET    /v1/hub/chat/threads/{id}         one thread with its messages
     DELETE /v1/hub/chat/threads/{id}
@@ -14,7 +16,8 @@ uploaded from the PC by tools/build_chat_knowledge.py.
 
 Models: Claude Haiku 5.5 answers first and may hand the question to Claude Sonnet 5.5 with its pass_to_sonnet tool;
 writing, planning, comparing and rules questions go to Sonnet straight away (SONNET_FIRST), and so does the "Ask
-Sonnet again" button (model "sonnet"). Everything is read-only: no tool changes anything.
+Sonnet again" button (model "sonnet"). Everything is read-only: no tool changes anything (propose_tasks only
+returns suggestions for the hub's task board; a person's click there adds them).
 Costs: every answer's price (from the API's usage numbers and PRICES) goes into chat_log, which is kept after a
 thread is deleted, so the monthly cap (CHAT_MONTHLY_CAP_USD, default 30) can't be reset by deleting chats.
 Retention: threads untouched for 90 days are deleted; the cost log is kept for 400 days.
@@ -608,6 +611,72 @@ PASS_TOOL = {
     "input_schema": {"type": "object", "additionalProperties": False, "required": ["reason"],
                      "properties": {"reason": {"type": "string", "description": "At most 10 words, shown to the user: why Sonnet "
                                                                     "should answer (e.g. 'needs Sales and Conventions combined')."}}}}
+
+# The hub's task board (hub.happycapygames.com/board) lives on the hub VPS, not here. The assistant can only suggest
+# tasks for it: propose_tasks writes nothing; the hub shows each suggestion as a card and the person's click adds it.
+# Offered only when the caller says it can show them (body "can_propose": true, sent by the hub, not the dashboards).
+BOARD_PEOPLE = ["pawel", "kate", "dirk", "eileen", "cornelius"]
+BOARD_GAMES = ["Generation Ship", "Succession", "Uprising", "Grindhalla", "Rink Rumble", "Hybris", "Company"]
+MAX_PROPOSALS = 10
+PROPOSE_TOOL = {
+    "name": "propose_tasks", "strict": True,
+    "description": "Suggest tasks for the team's task board in the hub. Nothing is written: each task is shown to the "
+                   "person as a card with 'Add to board' and 'Not now', and only their click adds it. Use it when someone "
+                   "asks you to put something on the board or someone's list, to turn a plan into tasks, or says yes to "
+                   "your offer to do so.",
+    "input_schema": {"type": "object", "additionalProperties": False, "required": ["tasks"], "properties": {
+        "tasks": {"type": "array", "description": f"1-{MAX_PROPOSALS} tasks.", "items": {
+            "type": "object", "additionalProperties": False, "required": ["title", "notes", "assignee", "game", "due"],
+            "properties": {
+                "title": {"type": "string", "description": "Short and concrete, starting with a verb; under 100 characters."},
+                "notes": {"type": "string", "description": "Details worth keeping with the task; '' for none."},
+                "assignee": {"type": "string", "enum": BOARD_PEOPLE + [""],
+                             "description": "Who does it (the team's usernames); '' when nobody was named."},
+                "game": {"type": "string", "enum": BOARD_GAMES + [""], "description": "'' when it fits none."},
+                "due": {"type": "string", "description": "YYYY-MM-DD; '' when no date was given or agreed."}}}}}}}
+
+SYSTEM_PROPOSE = """
+The task board: the person is asking from the hub, which has the team's task board (columns To do, Doing, Waiting \
+on someone, Done). You can't read it, but you can suggest tasks for it with propose_tasks. It writes nothing: the \
+person sees each task as a card and adds it with one click. Use it when asked to put something on the board or on \
+someone's list, or when the person agrees to your offer. Assign only people who were named, and only dates that \
+were given or agreed. After calling it, say in one short sentence that the tasks are waiting for their click; never \
+say you added them.
+"""
+
+
+def propose_tasks(args: dict, found: list) -> str:
+    """Checks the suggested tasks and keeps them in found (the answer's proposals). Writes nothing."""
+    tasks = args.get("tasks") if isinstance(args, dict) else None
+    if not isinstance(tasks, list) or not tasks:
+        raise ValueError("give tasks: [{title, notes, assignee, game, due}]")
+    kept = []
+    for t in tasks:
+        if not isinstance(t, dict):
+            continue
+        title = " ".join(str(t.get("title") or "").split())[:200]
+        if not title or any(p["title"].lower() == title.lower() for p in found):
+            continue
+        if len(found) >= MAX_PROPOSALS:
+            break
+        who = str(t.get("assignee") or "").strip().lower()
+        game = str(t.get("game") or "").strip()
+        due = str(t.get("due") or "").strip()
+        try:
+            due = datetime.strptime(due, "%Y-%m-%d").date().isoformat() if due else ""
+        except ValueError:
+            due = ""
+        p = {"title": title, "notes": str(t.get("notes") or "").strip()[:2000],
+             "assignee": who if who in BOARD_PEOPLE else "", "game": game if game in BOARD_GAMES else "", "due": due}
+        found.append(p)
+        kept.append(p)
+    if not kept:
+        return "No new tasks to show (empty titles or the same tasks again)."
+    lines = "; ".join(f"{p['title']} ({p['assignee'] or 'nobody yet'}{', due ' + p['due'] if p['due'] else ''})" for p in kept)
+    return (f"Shown to the person as {len(kept)} card(s) to confirm: {lines}. Nothing is on the board until they click "
+            "'Add to board'.")
+
+
 TOOL_FUNCS = {"list_tables": tool_list_tables, "get_rows": tool_get_rows, "summarize_rows": tool_summarize_rows,
               "get_metrics": tool_get_metrics, "get_calendar": tool_get_calendar, "get_dashboard": tool_get_dashboard,
               "get_mail_sync": tool_get_mail_sync, "get_company_settings": tool_get_company_settings,
@@ -686,12 +755,13 @@ def _knowledge_index(c) -> str:
         f"- {d['name']}: {d['title']}" for d in docs)
 
 
-def build_request(model: str) -> tuple[list, list]:
-    """(system blocks, tools) for a model. Stable between questions: the date and the asker go into the user turn."""
+def build_request(model: str, propose: bool = False) -> tuple[list, list]:
+    """(system blocks, tools) for a model. Stable between questions: the date and the asker go into the user turn.
+    propose: the caller (the hub) shows task suggestions, so propose_tasks is offered."""
     with hdb() as c:
         index = _knowledge_index(c)
-    system = SYSTEM_BASE + (SYSTEM_HAIKU if model == HAIKU else SYSTEM_SONNET) + index
-    tools = TOOLS + ([PASS_TOOL] if model == HAIKU else [])
+    system = SYSTEM_BASE + (SYSTEM_HAIKU if model == HAIKU else SYSTEM_SONNET) + (SYSTEM_PROPOSE if propose else "") + index
+    tools = TOOLS + ([PROPOSE_TOOL] if propose else []) + ([PASS_TOOL] if model == HAIKU else [])
     return [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}], tools
 
 
@@ -732,6 +802,7 @@ class _Spent:
         self.tokens = {"in": 0, "out": 0, "cache_read": 0, "cache_write": 0}
         self.models: list[str] = []
         self.tools: list[str] = []
+        self.proposals: list[dict] = []     # tasks suggested for the hub's board (propose_tasks); nothing written
 
     def add(self, response, model: str) -> None:
         cost, tok = usage_cost(response.usage, model)
@@ -762,9 +833,10 @@ def _call(client, model: str, system, tools, messages, deadline: float, final: b
     return c.messages.create(**kw)
 
 
-def run_model(client, model: str, history: list, question: str, user: str, spent: _Spent, deadline: float) -> dict:
+def run_model(client, model: str, history: list, question: str, user: str, spent: _Spent, deadline: float,
+              propose: bool = False) -> dict:
     """One model's tool loop. -> {answer, handover: reason|None, refused, cut}"""
-    system, tools = build_request(model)
+    system, tools = build_request(model, propose)
     messages = list(history) + [{"role": "user", "content": [_context_block(user), {"type": "text", "text": question}]}]
     for step in range(MAX_STEPS):
         final = step == MAX_STEPS - 1
@@ -791,7 +863,13 @@ def run_model(client, model: str, history: list, question: str, user: str, spent
         for b in uses:
             if b.name not in spent.tools:
                 spent.tools.append(b.name)
-            text, err = run_tool(b.name, b.input or {})
+            if b.name == "propose_tasks" and propose:
+                try:
+                    text, err = propose_tasks(b.input or {}, spent.proposals), False
+                except ValueError as e:
+                    text, err = f"Error: {e}", True
+            else:
+                text, err = run_tool(b.name, b.input or {})
             results.append({"type": "tool_result", "tool_use_id": b.id, "content": text, **({"is_error": True} if err else {})})
         messages.append({"role": "user", "content": results})
     return {"answer": "", "timeout": True}
@@ -846,6 +924,7 @@ def chat(body: dict = Body(...), x_hub_token: str | None = Header(None), x_hub_u
     want = str(body.get("model") or "auto").lower()
     if want not in ("auto", "sonnet"):
         raise HTTPException(400, "model is 'auto' or 'sonnet'.")
+    propose = body.get("can_propose") is True      # the hub shows task suggestions; the dashboards don't
     now = int(time.time())
     again_of = None
     with hdb() as c:
@@ -874,15 +953,16 @@ def chat(body: dict = Body(...), x_hub_token: str | None = Header(None), x_hub_u
     escalated, esc_reason, result, used = False, "", {}, first
     try:
         if first == HAIKU:
-            result = run_model(client, HAIKU, history, message, user, spent, deadline)
+            result = run_model(client, HAIKU, history, message, user, spent, deadline, propose)
             if result.get("handover") or result.get("refused"):
                 escalated = True
                 esc_reason = result.get("handover") or "Haiku declined to answer"
                 used = SONNET
-                result = run_model(client, SONNET, history, message, user, spent, deadline)
+                spent.proposals = []        # Sonnet starts over; Haiku's suggestions would only double up
+                result = run_model(client, SONNET, history, message, user, spent, deadline, propose)
         else:
             esc_reason = reason
-            result = run_model(client, SONNET, history, message, user, spent, deadline)
+            result = run_model(client, SONNET, history, message, user, spent, deadline, propose)
     except HTTPException:
         raise
     except Exception as e:  # noqa: BLE001
@@ -916,7 +996,7 @@ def chat(body: dict = Body(...), x_hub_token: str | None = Header(None), x_hub_u
         total = month_cost(c)
     return {"thread_id": tid, "answer": answer, "model_used": LABEL[used], "model_id": used, "escalated": escalated,
             "escalation_reason": esc_reason, "cost_usd": round(spent.cost, 5), "month_cost_usd": round(total, 4),
-            "tools_used": spent.tools}
+            "tools_used": spent.tools, "proposals": spent.proposals}
 
 
 def _log(user: str, spent: _Spent, escalated: bool, now: int) -> None:
