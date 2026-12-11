@@ -248,7 +248,7 @@ static func always_effects_off() -> bool:
 static func blocks_optimize_with_organix() -> bool:
 	return _on(16)
 
-## Extra cost to buy this card: Volatile Leak (Liquids +2), Alien Pathogen
+## Extra cost to buy this card: Volatiles Leak (Liquids +2), Alien Pathogen
 ## (Organix +2), Robot Uprising (sectors +2), Rogue AI (all +1).
 static func cost_increase(card: CardData, is_advanced: bool = false) -> int:
 	if current == null or card == null:

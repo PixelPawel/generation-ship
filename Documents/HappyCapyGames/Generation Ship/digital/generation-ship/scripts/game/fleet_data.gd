@@ -80,7 +80,7 @@ const DANGERS: Array[Dictionary] = [
 	{"no": 8, "name": "Totalitarianism", "type": "always"},
 	{"no": 9, "name": "Anti-Fusion Field", "type": "always"},
 	{"no": 10, "name": "Algal Megabloom", "type": "place"},
-	{"no": 11, "name": "Volatile Leak", "type": "always"},
+	{"no": 11, "name": "Volatiles Leak", "type": "always"},
 	{"no": 12, "name": "Water Shortage", "type": "always"},
 	{"no": 13, "name": "Oxygen Eating Supercolony", "type": "place"},
 	{"no": 14, "name": "Pandemic", "type": "always"},
