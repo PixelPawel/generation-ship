@@ -5,6 +5,10 @@ Close Godot first (exports and the Android sync need the editor closed).
     python tools/release.py windows           # export Build/Windows: GS_game.exe + GS_game.pck + crash launcher GS.exe
     python tools/release.py android           # version code +1, sync, export the signed AAB
     python tools/release.py steam             # upload Build/Windows via steamcmd (app_build_4724920.vdf)
+    python tools/release.py demo              # upload the same Build/Windows to the demo app 5006020
+                                              # (steam_build/app_build_5006020.vdf); not part of `all`
+    python tools/release.py steam|demo --dry-run
+                                              # print the checks and the steamcmd command, start nothing
     python tools/release.py play [track]      # upload the AAB to Google Play (default track: internal)
     python tools/release.py promote [track] [version code]
                                               # put an already uploaded build on another track (e.g.
@@ -52,6 +56,9 @@ PACKAGE = "com.happycapygames.generationship"
 SDK = r"C:\Users\ptmaz\Documents\HappyCapyGames\_Shared\steamworks_sdk_164\sdk\tools\ContentBuilder"
 STEAMCMD = r"C:\Program Files (x86)\Steam\steamcmd\steamcmd.exe"   # has the cached login
 STEAM_VDF = os.path.join(SDK, "scripts", "app_build_4724920.vdf")
+# the demo app has its own depot but the same content (depot_build_windows.vdf: ContentRoot ..\Build\Windows\)
+# and shares the install folder steamapps/common/generation-ship with the full game: set both live together
+DEMO_VDF = os.path.join(PROJECT, "steam_build", "app_build_5006020.vdf")
 STEAM_ACCOUNT = os.environ.get("STEAM_ACCOUNT", "tyrain@gmx.de")
 PLAY_SERVICE_ACCOUNT = "play-uploader@happycapy-releases.iam.gserviceaccount.com"
 PLAY_KEY = os.environ.get("PLAY_KEY", os.path.join(os.path.expanduser("~"), ".secrets", "play_service_account.json"))
@@ -121,8 +128,33 @@ def android() -> None:
     export(ANDROID, AAB_PRESET, AAB_OUT)
 
 
-def steam() -> None:
-    run([STEAMCMD, "+login", STEAM_ACCOUNT, "+run_app_build", STEAM_VDF, "+quit"])
+def steam(dry_run: bool = False, vdf: str = STEAM_VDF) -> None:
+    cmd = [STEAMCMD, "+login", STEAM_ACCOUNT, "+run_app_build", vdf, "+quit"]
+    if dry_run:
+        print("dry run, steamcmd not started:\n>", subprocess.list2cmdline(cmd))
+        return
+    run(cmd)
+
+
+def demo(dry_run: bool = False) -> None:
+    # the checks only read files; the upload itself is steam() with the demo's vdf
+    for vdf in (DEMO_VDF, os.path.join(os.path.dirname(DEMO_VDF), "depot_build_windows.vdf")):
+        if not os.path.exists(vdf) or "REPLACE_WITH_" in open(vdf, encoding="utf-8").read():
+            sys.exit("missing, or a placeholder depot id instead of the real one: " + vdf)
+    print("check: demo vdfs have their depot ids -", DEMO_VDF)
+    missing = [f for f in (WIN_LAUNCHER, WIN_OUT, WIN_PCK) if not os.path.exists(os.path.join(PROJECT, f))]
+    if missing:
+        sys.exit("no Windows export to upload (missing %s): run `release.py windows` first" % ", ".join(missing))
+    print("check: Build/Windows has GS.exe, GS_game.exe, GS_game.pck")
+    built = os.path.join(PROJECT, os.path.dirname(WIN_OUT), "build.txt")
+    built = open(built, encoding="utf-8").read().strip() if os.path.exists(built) else "unknown (no build.txt)"
+    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT, capture_output=True, text=True).stdout.strip()
+    print("check: Build/Windows is build %s; HEAD is %s%s" % (
+        built, head, "" if built.endswith(" " + head) else " - NOT the current code: `release.py windows` first if that matters"))
+    if not os.path.exists(STEAMCMD):
+        sys.exit("steamcmd not found: " + STEAMCMD)
+    print("check: steamcmd found")
+    steam(dry_run, DEMO_VDF)
 
 
 def play_api():
@@ -193,10 +225,13 @@ def promote(track: str = "production", code: str = "") -> None:
 
 
 def main() -> None:
-    args = sys.argv[1:]
+    args = [a for a in sys.argv[1:] if a != "--dry-run"]
+    dry_run = "--dry-run" in sys.argv[1:]
     if not args:
         sys.exit(__doc__)
     step, track = args[0], (args[1] if len(args) > 1 else "internal")
+    if dry_run and step not in ("steam", "demo"):
+        sys.exit("--dry-run only works with steam and demo")
     if step in ("windows", "android", "all") and godot_running():
         sys.exit("Close Godot first.")
     if step in ("windows", "all"):
@@ -204,7 +239,9 @@ def main() -> None:
     if step in ("android", "all"):
         android()
     if step in ("steam", "all"):
-        steam()
+        steam(dry_run)
+    if step == "demo":   # never in `all`: which apps get a build is decided per release
+        demo(dry_run)
     if step in ("play", "all"):
         play(track)
     if step == "promote":
