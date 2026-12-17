@@ -19,7 +19,7 @@ extends RefCounted
 # Tuned on synthetic photos (InDesign_Shop/_automation/scan_code/mockups2.py); the token
 # templates, colours and sizes since come from photos of the real tokens (2026-10-06).
 
-const DIAL_MM: Dictionary = {"sector": Vector2(60.80, 36.72), "tech": Vector2(36.57, 59.33), "expedition": Vector2(37.17, 60.80)}
+const DIAL_MM: Dictionary = {"sector": Vector2(60.80, 36.72), "tech": Vector2(36.57, 59.33), "expedition": Vector2(37.17, 60.63)}
 const SIZE_MM: Dictionary = {"sector": Vector2(67.0, 44.0), "tech": Vector2(44.0, 67.0), "expedition": Vector2(44.0, 67.0)}
 const ART_PPM: float = 3.0                       # card art / token zone resolution (px per mm)
 # a column of cards whose sector wasn't read (its dial covered) gets a placeholder sector
@@ -140,6 +140,11 @@ var _ph: int = 0
 var _done_mutex: Mutex = Mutex.new()
 var _done: int = 0
 
+# The current expedition frame moved up and its ring grew. The earlier
+# prototype uses its own centre and physical radius throughout the scan.
+static func dial_mm(d: Dictionary, deck: String) -> Vector2:
+	return Vector2(37.17, 60.80) if deck == "expedition" and d.get("top_layout", false) else DIAL_MM[deck]
+
 ## Main thread: loads the art of every read card (textures can't be decoded safely on a
 ## worker thread). Then analyze() on a thread.
 static func create(dials: Array[Dictionary]) -> TableauReader:
@@ -193,15 +198,15 @@ static func deck_of(d: Dictionary) -> String:
 ## Card millimetres (x right, y down, origin at the card's top-left) -> photo pixels.
 static func card_frame(d: Dictionary) -> Transform2D:
 	var deck: String = deck_of(d)
-	var s: float = float(d["radius"]) / float(DialReader.DECK_R_MM[deck])
+	var s: float = float(d["radius"]) / DialReader.radius_mm(d, deck)
 	var th: float = float(d["th"])
-	var up: Vector2 = Vector2(-cos(th), -sin(th))      # undistorted dial: centre -> marker
+	var up: Vector2 = Vector2(-cos(th), -sin(th))      # card facing after dial layout correction
 	var right: Vector2 = Vector2(-up.y, up.x)
 	var down: Vector2 = -up
 	var a: PackedFloat32Array = d["shape"]
 	var col0: Vector2 = Vector2(a[0] * right.x + a[1] * right.y, a[2] * right.x + a[3] * right.y) * s
 	var col1: Vector2 = Vector2(a[0] * down.x + a[1] * down.y, a[2] * down.x + a[3] * down.y) * s
-	var dial: Vector2 = DIAL_MM[deck]
+	var dial: Vector2 = dial_mm(d, deck)
 	var origin: Vector2 = (d["center"] as Vector2) - col0 * dial.x - col1 * dial.y
 	return Transform2D(col0, col1, origin)
 
@@ -252,7 +257,7 @@ func analyze(photo: Image, dials: Array[Dictionary], markers: Array[Vector3] = [
 			var ph: Dictionary = {
 				card = placeholder_card, is_advanced = false, placeholder = true,
 				center = card_frame(tech) * (PLACEHOLDER_AT_ON_TECH + DIAL_MM["sector"]),
-				radius = float(tech["radius"]) * float(DialReader.DECK_R_MM["sector"]) / float(DialReader.DECK_R_MM[deck_of(tech)]),
+				radius = float(tech["radius"]) * float(DialReader.DECK_R_MM["sector"]) / DialReader.radius_mm(tech, deck_of(tech)),
 				up = tech["up"], th = tech["th"], shape = tech["shape"], gap = 0.0,
 			}
 			if _placeholder_fits(ph, dials, sector_idx, candidates):
@@ -1055,6 +1060,22 @@ func _find_tokens(dials: Array[Dictionary], si: int, backs_at: Array[Vector2]) -
 				# a further token in an already matched blob has to be convincing on its own
 				if hit.is_empty() or float(hit["score"]) < need:
 					break
+				# A weak match can inherit the colour of neighbouring art or other tokens.
+				# Recheck only this centre, and only after the normal detection threshold.
+				var chosen: int = hit["token"]
+				if lp_pass == 0 and float(hit["score"]) < MATCH_MIN + MATCH_SHARE_WEIGHT and (chosen == 0 or chosen == 4):
+					var proto: Dictionary = (_templates[chosen] as Array)[int(hit["rot"])]
+					var mid: Vector2i = hit["at"] + Vector2i(int(proto["w"]) >> 1, int(proto["h"]) >> 1)
+					# Dust is neutral. A strongly orange centre can be Electrix in a grey blob.
+					# For Electrix, only a clearly stronger Thrust shape can overrule the colour.
+					var alt: int = 4 if chosen == 0 else 5
+					if (chosen == 4 and twins.has(alt)) or (chosen == 0 and _orange_centre(work, ws, mid)):
+						var nearby := Rect2i(mid - Vector2i(pad, pad), Vector2i(pad * 2, pad * 2))
+						var other := _match_token(work, ws, hs, ms, ms_sum, alt, nearby)
+						var margin: float = MATCH_SHARE_WEIGHT if chosen == 4 else 0.0
+						if not other.is_empty() and float(other["score"]) > float(hit["score"]) + margin:
+							hit = other
+							hit["token"] = alt
 				var tp: Dictionary = (_templates[int(hit["token"])] as Array)[int(hit["rot"])]
 				var at: Vector2i = hit["at"]
 				# blank the matched token so the next search finds the next one: its colours, and its part
@@ -1084,6 +1105,18 @@ func _find_tokens(dials: Array[Dictionary], si: int, backs_at: Array[Vector2]) -
 				var at_mm: Vector2 = TOKEN_ZONE.position + c / MATCH_PPM
 				found.append([TOKEN_ORDER[int(hit["token"])], sframe * at_mm, at_mm.x])
 	return found
+
+# Check the inner half of the token on the lighting-corrected grid. A bright
+# highlight or a few orange pixels on the underlying card should not decide.
+static func _orange_centre(grid: PackedFloat32Array, width: int, mid: Vector2i) -> bool:
+	var radius: int = int(TOKEN_MM * MATCH_PPM / 4.0)
+	var orange: int = 0
+	for y: int in range(mid.y - radius, mid.y + radius + 1):
+		for x: int in range(mid.x - radius, mid.x + radius + 1):
+			var i: int = (y * width + x) * 3
+			if grid[i] - grid[i + 1] > 20.0 and grid[i + 1] - grid[i + 2] > 20.0:
+				orange += 1
+	return orange * 4 >= 3 * (2 * radius + 1) * (2 * radius + 1)
 
 # Token-sized patches inside the sector where the photo departs from the sector's own art in one consistent
 # direction (LOWPASS_* above), on a 1 mm grid of 3x3-pixel blocks. Only pixels the sector's art explains best,

@@ -3,15 +3,18 @@ extends RefCounted
 
 # Reads the printed scan-code dials in a tableau photo. Every card has 12
 # small lights in light sockets around its colour orb (sockets painted into the frame art, lights
-# drawn by InDesign_Shop/_automation/scan_code): light 0 is a cyan orientation marker,
+# drawn by InDesign_Shop/_automation/scan_code): light 0 is a violet orientation marker,
 # lights 1-10 (clockwise) are the card's code, MSB first, light 11 is even
 # parity. Codes are the "Code" column of the card sheets (CardData.scan_code /
 # adv_scan_code). Only a card's name row stays visible in a real tableau and
 # the orb is part of it, so this works where matching card art can't.
+# Since 2026-11-27 (dial v3) light 0 is the violet diamond, at 12 o'clock on sectors but at 9 o'clock
+# and outside the ring on techs/promos/expeditions (MARKER_SOCKET / MARKER_OUT below): facings
+# compared across dials and used for card geometry are CARD facings, not the diamond's direction.
 #
 # Steps (tuned on synthetic tableau photos, InDesign_Shop/_automation/scan_code/mockups*.py,
 # which track every light's true position so failures can be measured per dial):
-# 1. find small cyan blobs (marker candidates) on a half-resolution copy —
+# 1. find small violet blobs (marker candidates) on a half-resolution copy —
 #    a strict colour test, plus a loose one for tiny blurred markers only;
 #    the lights themselves are read on the FULL-resolution photo (tech lights
 #    are ~6 px across in a phone photo; halving blurs the dark sockets into
@@ -32,7 +35,39 @@ extends RefCounted
 # Dial radius per card type (mm): the light sockets painted into the 2026-10 frames
 # (InDesign_Shop/_automation/scan_code/sockets.json). Tech sockets follow a slightly
 # oval ring (3.62-3.72 mm), which the scale tolerance below absorbs.
-const DECK_R_MM: Dictionary = {"tech": 3.669, "expedition": 3.975, "sector": 4.229}
+# 2026-11-27: the expedition orb is 115 % in the frame art now (scan_code/expedition_orb.py:
+# sockets 4.578 mm, was 3.979), so 3.975 x 1.15.
+const DECK_R_MM: Dictionary = {"tech": 3.669, "expedition": 4.571, "sector": 4.229}
+# Where the violet diamond sits (dial v3, 2026-11-27; scan_code/batch.jsx MARK_SOCKET / MARK_OUT; the
+# 12-o'clock layout before it is batch_v4_top.jsx): on techs/promos and expeditions it moved to 9 o'clock
+# (pointing at the name plate, socket 9 counted clockwise from 12 o'clock) and OUT beyond the ring, so it
+# no longer covers the orb; sectors keep it at 12 o'clock on the ring. The code lights still run
+# clockwise from the diamond's socket, so relative to the diamond nothing moved but its distance from the
+# dial centre: MARKER_OUT x the socket radius (from the print files: tech 4.923 / 3.720 mm; expedition
+# 5.173 / 4.578 mm, moved in from 5.878 and then 5.326 on the designer's requests the same day). The diamond's direction
+# is therefore no longer the card's top on techs and expeditions: a dial's CARD facing ("th" of every
+# reading, what facings are compared on and card geometry is built from) is the marker facing turned
+# back by MARKER_SOCKET x 30 deg (_marker_turn).
+# Prototype cards kept every marker at 12 o'clock. The same search used for sectors
+# tests those in pass 1. Only non-sector readings can distinguish the layouts.
+const OLD_EXPEDITION_R_MM: float = 3.975
+const MARKER_SOCKET: Dictionary = {"tech": 9, "expedition": 9, "sector": 0}
+const MARKER_OUT: Dictionary = {"tech": 1.3234, "expedition": 1.13, "sector": 1.0}
+# Dial hypotheses ("geometries"): where the centre lies from a diamond (MARKER_OUT) and which card type
+# may decode there. Pass 2 knows the card facing and tries each type at its own diamond angle; pass 1
+# doesn't, and tries the types in PASS1_GEOS order (techs are most of a tableau), stopping at the first
+# that reads clearly (_search_geos). RING: the marker position on the ring of lights, any type (the
+# lights pass: light 0 is a ring position there).
+const GEO_TOP: int = 0
+const GEO_TECH: int = 1
+const GEO_EXPEDITION: int = 2
+const GEO_RING: int = 3
+const GEO_OF: Dictionary = {"sector": GEO_TOP, "tech": GEO_TECH, "expedition": GEO_EXPEDITION}
+const GEO_DECK: Array[String] = ["sector", "tech", "expedition"]   # GEO_TOP..GEO_EXPEDITION -> card type
+const PASS1_GEOS: Array[int] = [GEO_TECH, GEO_TOP, GEO_EXPEDITION]
+# pass 2's dial radii per card type, as a factor (2026-11-27: 4 % lost a weak sector on a realistic
+# mockup that the old two-grid radii read, 3 % reads it)
+const RADII_STEP: float = 1.03
 const MIN_GAP: float = 0.58          # bright/dark split of the 11 lights (real photos 2026-10-06: misreads 0.45-0.56, true reads mostly 0.65+)
 const MAX_DARK: float = 0.40
 const MIN_LIT: float = 0.50
@@ -49,7 +84,9 @@ const MARKER_D_MM: Vector2 = Vector2(0.45, 3.2)   # plausible marker blob diamet
 const MARKER_SMALL_MM: float = 0.2
 # violet blobs bigger than a diamond (half-size px: a tech diamond is ~120 in a close photo) get their
 # saturated cores looked for (_is_violet_core); ones past the flood limit are a violet area, not art next to a diamond
-const MARKER_CORE_IN_AREA: int = 160
+# On the November cut cards some merged markers were smaller than 160 px
+# at half resolution. Keep their original reading and also try the core.
+const MARKER_CORE_IN_AREA: int = 96
 const MARKER_CORE_FLOOD_MAX: int = 6000
 const SMALL_FACING_DEG: int = 6
 const FACING_WINDOW_DEG: int = 21
@@ -121,7 +158,7 @@ const LOWC_STRONG_GAP: float = 0.3
 # (Prototyped on the variant mockups in Python first: scratchpad lp3.py, 2026-11-06.)
 const LP_THR: float = 0.1                # spot: this much brighter than its surroundings (lit light; 0..1)...
 const LP_THR_DARK: float = 0.06          # ...or this much darker (unlit socket)
-const LP_SPACING_MM: Vector2 = Vector2(1.899, 2.189)   # between neighbouring lights' centres (tech .. sector)
+const LP_SPACING_MM: Vector2 = Vector2(1.899, 2.366)   # between neighbouring lights' centres (tech .. expedition since its 115 % orb, 2026-11-27)
 const LP_SCALES: Array[float] = [13.4, 11.3, 16.0, 9.5, 19.0, 8.0]   # px/mm tried, likeliest first
 const LP_SWEEP_RINGS: int = 60           # best rings read per scale tried
 const LP_SWEEP_ENOUGH: int = 8           # dials confirmed at a scale: no need to try the others
@@ -160,6 +197,8 @@ var _fine_shapes: Array[PackedFloat32Array] = []
 var _fine_meta: Array[Vector2] = []  # per fine shape: (aspect, squash direction in deg)
 var _cos30: PackedFloat32Array = PackedFloat32Array()   # cos/sin of 30*k deg, k = 0..11
 var _sin30: PackedFloat32Array = PackedFloat32Array()
+var _top_layout: bool = false          # set after pass 1 for an old prototype tableau
+var _geo_out: PackedFloat32Array = PackedFloat32Array()   # per GEO_*: marker -> centre distance / ring radius
 var _done_mutex: Mutex = Mutex.new()
 var _done: int = 0
 var _lum_gain: float = 1.0           # exposure normalisation: the photo's brightest 1% -> ~0.95
@@ -168,7 +207,7 @@ var _plane: Vector3 = Vector3.ZERO   # px per mm ~ a + b*x + c*y (perspective), 
 var _has_plane: bool = false
 ## The photo as read (full resolution, RGB8), for TableauReader after run().
 var photo: Image = null
-## Every cyan blob found (full-resolution x, y, diameter) — dial markers and the
+## Every violet blob found (full-resolution x, y, diameter) — dial markers and the
 ## lamp pairs on face-down card backs — for TableauReader after run().
 var markers: Array[Vector3] = []
 ## Prints every reading's strip check (tools/scan_debug).
@@ -182,7 +221,7 @@ var lights_pass: bool = false
 var light0_lit: bool = true
 ## Debug: never look for violet diamonds (test the lights pass on photos of the violet cards).
 var ignore_violet: bool = false
-## Fewer than 3 anchors after pass 1: refit the size slope on pass 2's readings and read the rest
+## At most 3 anchors after pass 1: refit the size slope on pass 2's readings and read the rest
 ## again (_reread_with_slope). tools/scan_debug turns it off with SCAN_NO_SLOPE=1 for comparisons.
 var slope_reread: bool = true
 ## Debug: the lights pass writes its spots and rings here as JSON (full-resolution pixels).
@@ -278,6 +317,32 @@ func _init() -> void:
 	for k: int in 12:
 		_cos30.append(cos(deg_to_rad(30.0 * k)))
 		_sin30.append(sin(deg_to_rad(30.0 * k)))
+	_geo_out = PackedFloat32Array([float(MARKER_OUT["sector"]), float(MARKER_OUT["tech"]), float(MARKER_OUT["expedition"]), 1.0])
+
+# The old expedition ring was smaller. Every downstream transform must use
+# the same physical size, including sector grouping and the archive pass.
+static func radius_mm(d: Dictionary, deck: String) -> float:
+	return OLD_EXPEDITION_R_MM if deck == "expedition" and d.get("top_layout", false) else float(DECK_R_MM[deck])
+
+## The card facing of a dial = its marker facing (centre direction seen from the diamond) + this.
+static func _marker_turn(deck: String) -> float:
+	return -float(MARKER_SOCKET[deck]) * PI / 6.0
+
+# Whether a card type may decode under dial geometry geo (GEO_*).
+static func _geo_takes(geo: int, deck: String) -> bool:
+	match geo:
+		GEO_TOP:
+			return true
+		GEO_TECH:
+			return deck == "tech"
+		GEO_EXPEDITION:
+			return deck == "expedition"
+	return true
+
+# Towards the card's top in the photo, for card facing th on a dial of that shape.
+static func _up_of(th: float, shape: PackedFloat32Array) -> Vector2:
+	var u: Vector2 = Vector2(-cos(th), -sin(th))
+	return Vector2(shape[0] * u.x + shape[1] * u.y, shape[2] * u.x + shape[3] * u.y).normalized()
 
 ## Returns one entry per card read: {code, card: CardData, is_advanced,
 ## center: Vector2, radius: float (both in source-image pixels), up: Vector2
@@ -309,7 +374,10 @@ func run(source: Image) -> Array[Dictionary]:
 	var strong_at: Array[Vector3] = []   # x, y, facing angle th
 	var strong_pos: Array[Vector2] = []
 	var strong_raw: Array[float] = []
+	var layout_votes: Array[int] = []    # +1 top, -1 side, 0 sector
+	_top_layout = false
 	var strong_clean: Array[bool] = []  # clean reading (else a low-contrast one)
+	var any_cth: PackedFloat32Array = PackedFloat32Array()   # card facing of every pass-1 reading, weak ones too (_facing_peak)
 	# pass 1 on a big photo works on the half-size copy (_lum_data etc. point at it meanwhile)
 	var lum_full: PackedByteArray = _lum_data
 	var w_full: int = _w
@@ -332,6 +400,8 @@ func run(source: Image) -> Array[Dictionary]:
 			strong_at.clear()
 			strong_pos.clear()
 			strong_clean.clear()
+			layout_votes.clear()
+			any_cth.clear()
 		# Pass 1: scale + facing from the clearest markers, a few at a time on all cores.
 		var pass1: Array[Vector3] = []
 		for b: Vector3 in blobs:
@@ -384,6 +454,13 @@ func run(source: Image) -> Array[Dictionary]:
 				found.resize(chunk.size())
 				if cancelled:
 					break
+				# once AGREE_MIN agree, the card facing is known: each card type's diamond is then only
+				# looked for at its own angle (+-FACING_AGREE_DEG), not all round under all three types —
+				# a photo with few readable dials (old-layout prints: only the sectors) went from ~30 s
+				# to ~100 s without this (2026-11-27)
+				var facing_now: float = _agreed_facing(strong_at, strong_scales, strong_clean)
+				if is_nan(facing_now):
+					facing_now = _facing_peak(any_cth)
 				var wide_search: Callable = func(i: int) -> void:
 					var b: Vector3 = chunk[i]
 					if sweep == 1 and strong_pos.has(Vector2(b.x, b.y)):
@@ -395,16 +472,19 @@ func run(source: Image) -> Array[Dictionary]:
 					while r <= minf(160.0 * hk, bz * k_hi):
 						radii.append(r)
 						r += 1.5
-					found[i] = _search(b.x * hk, b.y * hk, radii, _all_angles()) if not radii.is_empty() else {}
+					found[i] = _search_geos(b.x * hk, b.y * hk, radii, _all_angles(), PASS1_GEOS, facing_now) if not radii.is_empty() else {}
 				WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(wide_search, chunk.size()))
 				for i: int in chunk.size():
 					var e: Dictionary = found[i]
 					if e.is_empty():
 						continue
+					any_cth.append(float(e["cth"]))
 					var is_clean: bool = bool(e["clean"]) and float(e["gap"]) >= STRONG_GAP
 					if is_clean or (float(e["rel"]) >= LOWC_STRONG_REL and float(e["gap"]) >= LOWC_STRONG_GAP):
-						strong_scales.append(float(e["r"]) / hk / float(DECK_R_MM[_codes[int(e["code"])]]))
-						strong_at.append(Vector3(chunk[i].x, chunk[i].y, float(e["th"])))
+						var deck: String = _codes[int(e["code"])]
+						strong_scales.append(float(e["r"]) / hk / radius_mm(e, deck))
+						layout_votes.append(0 if deck == "sector" else (1 if e["top_layout"] else -1))
+						strong_at.append(Vector3(chunk[i].x, chunk[i].y, float(e["cth"])))   # card facing
 						strong_pos.append(Vector2(chunk[i].x, chunk[i].y))
 						strong_clean.append(is_clean)
 				next_i += chunk.size()
@@ -428,7 +508,7 @@ func run(source: Image) -> Array[Dictionary]:
 				if Vector2(b.x, b.y).distance_to(pr) > 110.0 or b.z < 2.5:
 					continue
 				tried += 1
-				var e1: Dictionary = _search(b.x, b.y, rs, _all_angles())
+				var e1: Dictionary = _search_geos(b.x, b.y, rs, _all_angles(), PASS1_GEOS)
 				if not e1.is_empty() and (pe.is_empty() or float(e1["gap"]) > float(pe["gap"])):
 					pe = e1
 					pe["bd"] = b.z
@@ -436,11 +516,17 @@ func run(source: Image) -> Array[Dictionary]:
 				print("    probe %s: %d marker blobs, nothing decodes" % [str(pr), tried])
 			else:
 				var pcd: CardData = _cards[int(pe["code"])]["card"]
-				print("    probe %s: %d blobs, best %d %s at (%d, %d) r %.1f facing %d gap %.2f lum %.2f..%.2f dot %.2f marker d %.1f" % [str(pr), tried, int(pe["code"]), pcd.card_name, int(pe["cx"]), int(pe["cy"]), float(pe["r"]), roundi(rad_to_deg(float(pe["th"]))), float(pe["gap"]), float(pe["lo"]), float(pe["hi"]), float(pe["dot"]), float(pe["bd"])])
+				print("    probe %s: %d blobs, best %d %s at (%d, %d) r %.1f facing %d gap %.2f lum %.2f..%.2f dot %.2f marker d %.1f" % [str(pr), tried, int(pe["code"]), pcd.card_name, int(pe["cx"]), int(pe["cy"]), float(pe["r"]), roundi(rad_to_deg(float(pe["cth"]))), float(pe["gap"]), float(pe["lo"]), float(pe["hi"]), float(pe["dot"]), float(pe["bd"])])
 		# only the agreeing ones set the scale and the facing
 		var keep: Array[int] = _agreeing(strong_at, strong_scales, strong_clean)
 		if debug:
 			print("    agreeing: %s" % str(keep))
+		var votes: int = 0
+		for q: int in keep:
+			votes += layout_votes[q]
+		_top_layout = votes > 0
+		if debug:
+			print("  top layout: ", _top_layout, " votes: ", votes)
 		var kept_scales: Array[float] = []
 		var kept_at: Array[Vector3] = []
 		var kept_pos: Array[Vector2] = []
@@ -480,9 +566,14 @@ func run(source: Image) -> Array[Dictionary]:
 	if cancelled:
 		progress = 1.0
 		return []
-	var out: Array[Dictionary] = _read_markers(pass2, [], 0.4, 0.6 if _has_plane else 0.4)
-	if not _has_plane and slope_reread and not cancelled:
-		out.append_array(_reread_with_slope(blobs, out, 0.8, 0.2))
+	# Three points define a plane exactly, even when they're all at one
+	# end of the ship. Refit it when we have twice as many confirmed dials.
+	var refit: bool = slope_reread and (not _has_plane or _anchors.size() == 3)
+	var out: Array[Dictionary] = _read_markers(pass2, [], 0.4, 0.35 if refit else 0.5)
+	if refit and (not _has_plane or out.size() >= 6) and not cancelled:
+		out.append_array(_reread_with_slope(blobs, out, 0.75, 0.15))
+	if not cancelled and not _top_layout and out.size() >= 3 and not _strip_arts.is_empty():
+		out.append_array(_recover_pale(small, out))
 	if debug:
 		print("  time: pass1 %.1f s, pass2 %.1f s" % [(t_pass2 - t_pass1) / 1000.0, (Time.get_ticks_msec() - t_pass2) / 1000.0])
 	progress = 1.0
@@ -500,7 +591,7 @@ func _reread_with_slope(blobs: Array[Vector3], read: Array[Dictionary], p0: floa
 	var sc: Array[float] = []
 	for d: Dictionary in read:
 		pos.append(d["marker"] as Vector2)
-		sc.append(float(d["radius"]) / float(DECK_R_MM[_codes[int(d["code"])]]))
+		sc.append(float(d["radius"]) / radius_mm(d, _codes[int(d["code"])]))
 	if pos.size() < 3:
 		return []
 	var old_scale: float = _scale
@@ -652,6 +743,44 @@ func _fine_near(near: PackedFloat32Array) -> Array[PackedFloat32Array]:
 		shapes.append(_fine_shapes[i])
 	return shapes
 
+# Glare adds a pale veil. The violet still has more red and blue than green,
+# but can fall below the normal colour ratios. Never let it set scale or facing.
+func _recover_pale(small: Image, read: Array[Dictionary]) -> Array[Dictionary]:
+	var candidates: Array[Vector3] = []
+	for b: Vector3 in _find_markers(small.get_data(), small.get_width(), small.get_height(), true):
+		var p: Vector2 = Vector2(2.0 * b.x + 0.5, 2.0 * b.y + 0.5)
+		if cancelled:
+			return []
+		var local: float = _local_scale(p.x, p.y)
+		var mm: float = 2.0 * b.z / local
+		if mm < 0.6 or mm > 2.4:
+			continue
+		var taken: bool = false
+		for d: Dictionary in read:
+			if p.distance_to(d["center"]) < 2.2 * float(d["radius"]):
+				taken = true
+				break
+		if not taken:
+			# A marker already centred here was searched with both sets of ovals.
+			for m: Vector3 in markers:
+				if p.distance_squared_to(Vector2(m.x, m.y)) < 1.0 and m.z >= local * MARKER_D_MM.x:
+					taken = true
+					break
+		if not taken:
+			candidates.append(Vector3(p.x, p.y, 2.0 * b.z))
+	if candidates.is_empty() or cancelled:
+		return []
+	var rank: Callable = func(b: Vector3) -> float: return absf(b.z / _local_scale(b.x, b.y) - 1.45)
+	candidates.sort_custom(func(a: Vector3, b: Vector3) -> bool: return rank.call(a) < rank.call(b))
+	if debug:
+		print("  pale marker candidates: ", candidates.size())
+	candidates.resize(mini(32, candidates.size()))
+	var extra: Array[Dictionary] = []
+	for d: Dictionary in _read_markers(candidates, read, 0.9, 0.1):
+		if float(d.get("strip", -1.0)) >= STRIP_WEAK_MIN:
+			extra.append(d)
+	return extra
+
 # A marker blob of a size a dial's diamond can have at its spot.
 func _plausible_marker(b: Vector3) -> bool:
 	var ls: float = _local_scale(b.x, b.y)
@@ -687,26 +816,56 @@ func _narrow(b: Vector3, fine: bool) -> Dictionary:
 	var lsc: float = _local_scale(b.x, b.y)
 	var tiny: bool = b.z < MARKER_D_MM.x * minf(lsc, _scale)
 	var window: int = SMALL_FACING_DEG if tiny else FACING_WINDOW_DEG
-	var angles: Array[float] = []
-	for d: int in range(-window, window + 1, 3):
-		angles.append(near.z + _frame_rot + deg_to_rad(float(d)))
-	# dial sizes for this spot: the perspective slope's estimate and the photo-wide
-	# median — the slope can misjudge parts of the photo far from the dials it was
-	# fitted on, so both are tried. A decode only counts if its card type's ring is that
-	# size here (the size check, inside the search): a sector ring read at a size where it
-	# decodes to some tech would otherwise win and hide the sector's own reading.
-	var radii2: Array[float] = []
-	for sc: float in [lsc, _scale]:
-		for deck: String in DECK_R_MM:
-			for f: float in [0.92, 0.96, 1.0, 1.04, 1.08]:   # +-8 %: dials near the photo edges stray from the fitted slope
-				var rr: float = roundf(float(DECK_R_MM[deck]) * sc * f * 2.0) / 2.0
-				if not radii2.has(rr):
-					radii2.append(rr)
 	var shapes: Array[PackedFloat32Array] = _circle_only if tiny else _shapes
 	if fine and not tiny:
 		var k: int = _round2_blobs.find(b)
 		shapes = _fine_near(_round2_near[k]) if k >= 0 else _fine_shapes
-	var e: Dictionary = _search(b.x, b.y, radii2, angles, shapes, Vector2(lsc, _scale))
+	# Each card type on its own: its diamond's facing follows from the card facing (a tech's points
+	# 90 deg off a sector's in the same photo), its centre lies at its own distance from the diamond,
+	# and only its codes count there (2026-11-27). Dial sizes for this spot: the perspective slope's
+	# estimate and the photo-wide median — the slope can misjudge parts of the photo far from the dials
+	# it was fitted on, so both are tried. A decode only counts if its card type's ring is that size
+	# here (the size check, inside the search): a sector ring read at a size where it decodes to some
+	# tech would otherwise win and hide the sector's own reading.
+	# (most of a tableau's diamonds are techs': tried first, and a clean, clearly split reading ends the
+	# search, as in pass 1 — all three types everywhere made pass 2 ~40 % slower than the one-layout reader)
+	var e: Dictionary = {}
+	if _top_layout:
+		# The prototypes share angles and socket positions. Try all sizes in one search.
+		var top_angles: Array[float] = []
+		for d: int in range(-window, window + 1, 3):
+			top_angles.append(near.z + _frame_rot + deg_to_rad(float(d)))
+		var top_radii: Array[float] = []
+		for sc: float in [lsc, _scale]:
+			for r_mm: float in [DECK_R_MM["tech"], OLD_EXPEDITION_R_MM, DECK_R_MM["sector"]]:
+				for f: float in [0.92, 0.96, 1.0, 1.04, 1.08]:
+					var radius: float = roundf(r_mm * sc * f * 2.0) / 2.0
+					if not top_radii.has(radius):
+						top_radii.append(radius)
+		e = _search(b.x, b.y, top_radii, top_angles, shapes, Vector2(lsc, _scale), GEO_TOP)
+	for g: int in ([] if _top_layout else PASS1_GEOS):
+		var deck: String = GEO_DECK[g]
+		if not e.is_empty() and bool(e["clean"]) and float(e["gap"]) >= STRONG_GAP:
+			break
+		var turn: float = _marker_turn(deck)
+		var angles: Array[float] = []
+		for d: int in range(-window, window + 1, 3):
+			angles.append(near.z + _frame_rot - turn + deg_to_rad(float(d)))
+		# +-8 % round both (dials near the photo edges stray from the fitted slope), in RADII_STEP steps over
+		# the span they cover together: the two 5-step grids it replaced (2026-11-27) mostly sat ~2 % apart,
+		# a third more work per card type (the one-layout reader shared radii between the types instead)
+		var radii2: Array[float] = []
+		var deck_r: float = float(DECK_R_MM[deck])
+		var rr_hi: float = 1.08 * maxf(lsc, _scale) * deck_r + 0.01
+		var rr: float = 0.92 * minf(lsc, _scale) * deck_r
+		while rr <= rr_hi:
+			var rq: float = roundf(rr * 2.0) / 2.0
+			if not radii2.has(rq):
+				radii2.append(rq)
+			rr *= RADII_STEP
+		var ed: Dictionary = _search(b.x, b.y, radii2, angles, shapes, Vector2(lsc, _scale), int(GEO_OF[deck]))
+		if not ed.is_empty() and _better(ed, e):
+			e = ed
 	if not e.is_empty():
 		e["mx"] = b.x
 		e["my"] = b.y
@@ -732,7 +891,7 @@ func _collect(results: Array, prior: Array[Dictionary]) -> Array[Dictionary]:
 			var is_weak: bool = not bool(e["clean"]) or float(e["gap"]) < MIN_GAP or float(e["dot"]) < MIN_DOT
 			if is_weak != pass_weak or float(e["gap"]) < WEAK_GAP:
 				continue
-			var deck_r: float = float(DECK_R_MM[_codes[code]])
+			var deck_r: float = radius_mm(e, _codes[code])
 			if absf(r / (deck_r * _local_scale(float(e["mx"]), float(e["my"]))) - 1.0) > SCALE_TOLERANCE and absf(r / (deck_r * _scale) - 1.0) > SCALE_TOLERANCE:
 				continue
 			var c: Vector2 = Vector2(float(e["cx"]), float(e["cy"]))
@@ -750,10 +909,12 @@ func _collect(results: Array, prior: Array[Dictionary]) -> Array[Dictionary]:
 				is_advanced = bool(found_card["is_advanced"]),
 				center = c,
 				radius = r,
-				up = (Vector2(float(e["mx"]), float(e["my"])) - c).normalized(),
+				up = _up_of(float(e["cth"]), e["shape"]),
 				gap = float(e["gap"]),
 				dot = float(e["dot"]),
-				th = float(e["th"]),
+				th = float(e["cth"]),        # card facing (the marker's own: mth)
+				mth = float(e["th"]),
+				top_layout = bool(e["top_layout"]),
 				shape = e["shape"],
 				marker = Vector2(float(e["mx"]), float(e["my"])),
 			}
@@ -828,8 +989,9 @@ func second_look(frame: Image, read: Array[Dictionary]) -> Array[Dictionary]:
 	for d: Dictionary in more:
 		d["center"] = _frame_inv * (d["center"] as Vector2)
 		d["marker"] = _frame_inv * (d["marker"] as Vector2)
-		d["up"] = ((d["marker"] as Vector2) - (d["center"] as Vector2)).normalized()
+		d["up"] = _frame_inv.basis_xform(d["up"] as Vector2).normalized()
 		d["th"] = float(d["th"]) - _frame_rot
+		d["mth"] = float(d["mth"]) - _frame_rot
 		d["radius"] = float(d["radius"]) / t.get_scale().x
 		d["second_look"] = true
 		found.append(d)
@@ -955,6 +1117,36 @@ func _check_strips(strong: Array[Dictionary], weak: Array[Dictionary]) -> Array[
 			out.append(all[i])
 	return out
 
+# Nearly identical banners can beat a correct dial by a few points. Before
+# discarding or changing it, sample the inside of all eleven sockets again.
+# The darkest lit socket must still beat the brightest unlit one, including
+# parity. Taking the local peak catches a lit dot missed by a shifted centre.
+func _confirm_sockets(d: Dictionary, own: float, other: float) -> bool:
+	if own < 0.6 or other - own > 2.0 * STRIP_SWAP or float(d["gap"]) < 0.4:
+		return false
+	var code: int = int(d["code"])
+	var c: Vector2 = d["center"]
+	var shape: PackedFloat32Array = d["shape"]
+	var r: float = float(d["radius"])
+	var angle: float = float(d["mth"])
+	var low: float = 1.0
+	var high: float = 0.0
+	var parity: int = 0
+	for k: int in range(1, 12):
+		var bit: int = (code >> (10 - k)) & 1 if k <= 10 else parity
+		parity ^= bit
+		var v: Vector2 = -Vector2.from_angle(angle + k * PI / 6.0) * r
+		var p: Vector2 = c + Vector2(shape[0] * v.x + shape[1] * v.y, shape[2] * v.x + shape[3] * v.y)
+		var peak: float = _lum(p.x, p.y)
+		for j: int in 8:
+			var q: Vector2 = p + Vector2.from_angle(j * PI / 4.0) * (0.08 * r)
+			peak = maxf(peak, _lum(q.x, q.y))
+		if bit == 1:
+			low = minf(low, peak)
+		else:
+			high = maxf(high, peak)
+	return low - high >= 0.25
+
 func _strip_verdict(d: Dictionary) -> bool:
 	var code: int = int(d["code"])
 	var deck: String = _codes[code]
@@ -1001,7 +1193,7 @@ func _strip_verdict(d: Dictionary) -> bool:
 					other = v3
 					other_code = c3
 			if cand == code:
-				ok = own >= STRIP_WEAK_MIN and own >= other - STRIP_WEAK_SLACK
+				ok = own >= STRIP_WEAK_MIN and (own >= other - STRIP_WEAK_SLACK or _confirm_sockets(d, own, other))
 			else:
 				ok = cand_s >= other + STRIP_WEAK_SWAP_MARGIN
 		else:
@@ -1016,7 +1208,7 @@ func _strip_verdict(d: Dictionary) -> bool:
 			if v2 > other:
 				other = v2
 				other_code = c2
-		if other_code > 0 and other - own > STRIP_SWAP and other >= STRIP_SWAP_MIN:
+		if other_code > 0 and other - own > STRIP_SWAP and other >= STRIP_SWAP_MIN and not _confirm_sockets(d, own, other):
 			_swap(d, other_code, other)
 			why = "swapped from %d" % code
 		elif own < STRIP_PHANTOM and float(d["gap"]) < STRIP_SURE_GAP:
@@ -1136,7 +1328,7 @@ func _deck_codes(deck: String) -> Array[int]:
 
 # Card millimetres -> photo pixels for a reading (TableauReader.card_frame with the deck given).
 static func _card_frame(d: Dictionary, deck: String) -> Transform2D:
-	var s: float = float(d["radius"]) / float(DECK_R_MM[deck])
+	var s: float = float(d["radius"]) / radius_mm(d, deck)
 	var th: float = float(d["th"])
 	var up: Vector2 = Vector2(-cos(th), -sin(th))
 	var right: Vector2 = Vector2(-up.y, up.x)
@@ -1144,7 +1336,7 @@ static func _card_frame(d: Dictionary, deck: String) -> Transform2D:
 	var a: PackedFloat32Array = d["shape"]
 	var col0: Vector2 = Vector2(a[0] * right.x + a[1] * right.y, a[2] * right.x + a[3] * right.y) * s
 	var col1: Vector2 = Vector2(a[0] * down.x + a[1] * down.y, a[2] * down.x + a[3] * down.y) * s
-	var dial: Vector2 = TableauReader.DIAL_MM[deck]
+	var dial: Vector2 = TableauReader.dial_mm(d, deck)
 	return Transform2D(col0, col1, (d["center"] as Vector2) - col0 * dial.x - col1 * dial.y)
 
 # Grey-world white balance of the half-size copy the markers are found on, if the photo has a
@@ -1178,6 +1370,51 @@ static func _n_agree(at: Array[Vector3], scales: Array[float], clean: Array[bool
 	if n == 0 and grp.size() >= 2 * STRONG_WANTED:
 		n = STRONG_WANTED
 	return n
+
+# The card facing the confident readings agree on (circular mean of the agreeing group), once at least
+# AGREE_MIN clean ones do, or twice that many in all (a soft photo has few clean ones: the realistic
+# mockups searched every marker under all three card types, 15 -> 44 s, 2026-11-27); NAN before.
+static func _agreed_facing(at: Array[Vector3], scales: Array[float], clean: Array[bool]) -> float:
+	var grp: Array[int] = _agreeing(at, scales, clean)
+	var n: int = 0
+	var v: Vector2 = Vector2.ZERO
+	for q: int in grp:
+		if clean[q]:
+			n += 1
+		v += Vector2(cos(at[q].z), sin(at[q].z))
+	if n < AGREE_MIN and grp.size() < 2 * AGREE_MIN:
+		return NAN
+	return v.angle()
+
+# The card facing of a dim or soft photo, where pass 1 reads too few dials confidently for
+# _agreed_facing: its weak readings, the real dials' facings bunched, busy art's anywhere. The 30-deg
+# window holding the most of them, if they're FACING_PEAK_MIN and FACING_PEAK_RATIO x what a window
+# holds on average; NAN otherwise. (Realistic evening mockup 2026-11-27: 2 confident readings, pass 1
+# searched all 67 markers all round under three card types, 6 -> 19 s, without this.)
+const FACING_PEAK_MIN: int = 8
+const FACING_PEAK_RATIO: float = 3.0
+static func _facing_peak(cth: PackedFloat32Array) -> float:
+	if cth.size() < FACING_PEAK_MIN:
+		return NAN
+	var hist: PackedInt32Array = PackedInt32Array()
+	hist.resize(36)
+	for a: float in cth:
+		hist[int(fposmod(rad_to_deg(a), 360.0) / 10.0) % 36] += 1
+	var best: int = 0
+	var at: int = 0
+	for k: int in 36:
+		var s: int = hist[(k + 35) % 36] + hist[k] + hist[(k + 1) % 36]
+		if s > best:
+			best = s
+			at = k
+	if best < FACING_PEAK_MIN or float(best) < FACING_PEAK_RATIO * float(cth.size()) / 12.0:
+		return NAN
+	var centre: float = deg_to_rad(at * 10.0 + 5.0)
+	var v: Vector2 = Vector2.ZERO
+	for a: float in cth:
+		if absf(angle_difference(a, centre)) <= deg_to_rad(15.0):
+			v += Vector2(cos(a), sin(a))
+	return v.angle()
 
 # The largest group of confident readings that agree with one of them (its anchor) on
 # facing and scale — all cards in a tableau face the same way at about the same size.
@@ -1257,13 +1494,16 @@ static func _is_violet_core(r: int, g: int, b: int) -> bool:
 # Violet blobs in an RGB8 pixel buffer: x, y, diameter (all in that buffer's pixels).
 # Three passes: violet (blobs up to 400 px), loose violet (specks up to 10 px), and the diamond
 # cores inside the violet blobs bigger than a diamond (merged with violet-ish art next to it).
-static func _find_markers(data: PackedByteArray, w: int, h: int) -> Array[Vector3]:
+# The optional glare pass only collects larger patches. These are kept
+# separate from the markers used as anchors and lamps on face-down cards.
+static func _find_markers(data: PackedByteArray, w: int, h: int, pale: bool = false) -> Array[Vector3]:
 	var blobs: Array[Vector3] = []
 	var big: PackedByteArray = PackedByteArray()   # pixels of pass 0's oversized blobs
-	big.resize(w * h)
+	if not pale:
+		big.resize(w * h)
 	var any_big: bool = false
 	var core_in_d: float = sqrt(MARKER_CORE_IN_AREA * 4.0 / PI)   # a blob's diameter at that area
-	for pass_i: int in 3:
+	for pass_i: int in ([3] if pale else [0, 1, 2]):
 		if pass_i == 2 and not any_big:
 			break
 		var max_area: int = 10 if pass_i == 1 else 400
@@ -1321,7 +1561,7 @@ static func _find_markers(data: PackedByteArray, w: int, h: int) -> Array[Vector
 					for m: int in members:
 						big[m] = 1
 					any_big = true
-				if overflow or count < 2:
+				if overflow or count < (7 if pale else 2):
 					continue
 				var bw: int = max_x - min_x + 1
 				var bh: int = max_y - min_y + 1
@@ -1346,6 +1586,8 @@ static func _cyan_at(data: PackedByteArray, i: int, mode: int) -> bool:
 	var r: int = data[i * 3]
 	var g: int = data[i * 3 + 1]
 	var b: int = data[i * 3 + 2]
+	if mode == 3:
+		return b - g > 14 and r - g > 10 and b * 100 >= r * 80
 	if mode == 1:
 		return _is_violet_loose(r, g, b)
 	if mode == 2:
@@ -1365,20 +1607,39 @@ func _lum(x: float, y: float) -> float:
 
 # Best reading for the marker at (mx, my) over every dial shape, radius and facing given.
 ## size_at: (local, photo-wide) px per mm to hold decodes to their card type's ring size; zero = any.
-func _search(mx: float, my: float, radii: Array[float], angles: Array[float], shapes: Array[PackedFloat32Array] = [], size_at: Vector2 = Vector2.ZERO) -> Dictionary:
+func _search(mx: float, my: float, radii: Array[float], angles: Array[float], shapes: Array[PackedFloat32Array] = [], size_at: Vector2 = Vector2.ZERO, geo: int = GEO_RING) -> Dictionary:
 	var best: Dictionary = {}
 	for shape: PackedFloat32Array in (shapes if not shapes.is_empty() else _shapes):
-		var e: Dictionary = _search_shape(mx, my, radii, angles, shape, size_at)
+		var e: Dictionary = _search_shape(mx, my, radii, angles, shape, size_at, geo)
 		if not e.is_empty() and _better(e, best):
 			best = e
 			best["shape"] = shape
 	return best
 
-func _search_shape(mx: float, my: float, radii: Array[float], angles: Array[float], shape: PackedFloat32Array, size_at: Vector2 = Vector2.ZERO) -> Dictionary:
+# _search under the dial geometries given (GEO_*), in order, the best reading of all; a clean one with a
+# split of STRONG_GAP ends it early (pass 1 then costs one geometry for most diamonds, not three).
+# facing (card facing, rad; NAN = unknown): each geometry only at its own diamond angle, +-FACING_AGREE_DEG.
+func _search_geos(mx: float, my: float, radii: Array[float], angles: Array[float], geos: Array[int], facing: float = NAN) -> Dictionary:
+	var best: Dictionary = {}
+	for g: int in geos:
+		var ga: Array[float] = angles
+		if not is_nan(facing):
+			ga = []
+			var mth: float = facing - _marker_turn(GEO_DECK[g])
+			for d: int in range(-roundi(FACING_AGREE_DEG), roundi(FACING_AGREE_DEG) + 1, 4):
+				ga.append(mth + deg_to_rad(float(d)))
+		var e: Dictionary = _search(mx, my, radii, ga, [], Vector2.ZERO, g)
+		if not e.is_empty() and _better(e, best):
+			best = e
+			if bool(e["clean"]) and float(e["gap"]) >= STRONG_GAP:
+				break
+	return best
+
+func _search_shape(mx: float, my: float, radii: Array[float], angles: Array[float], shape: PackedFloat32Array, size_at: Vector2 = Vector2.ZERO, geo: int = GEO_RING) -> Dictionary:
 	var best: Dictionary = {}
 	for r: float in radii:
 		for th: float in angles:
-			var e: Dictionary = _evaluate(mx, my, r, th, shape, size_at)
+			var e: Dictionary = _evaluate(mx, my, r, th, shape, size_at, geo)
 			if not e.is_empty() and _better(e, best):
 				best = e
 	if best.is_empty():
@@ -1387,23 +1648,26 @@ func _search_shape(mx: float, my: float, radii: Array[float], angles: Array[floa
 	var th0: float = float(best["th"])
 	for dr: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 		for dth: int in range(-3, 4):
-			var e: Dictionary = _evaluate(mx, my, r0 + dr, th0 + deg_to_rad(float(dth)), shape, size_at)
+			var e: Dictionary = _evaluate(mx, my, r0 + dr, th0 + deg_to_rad(float(dth)), shape, size_at, geo)
 			if not e.is_empty() and _better(e, best):
 				best = e
 	return best
 
-# Dial hypothesis: on the undistorted (circle) dial the centre lies at distance r
-# from the marker in direction th; `shape` maps that circle onto the photo.
-# Returns {} unless it decodes to a real card's code.
-func _evaluate(mx: float, my: float, r: float, th: float, shape: PackedFloat32Array, size_at: Vector2 = Vector2.ZERO) -> Dictionary:
+# Dial hypothesis: on the undistorted (circle) dial the lights lie on a circle of radius r whose
+# centre is the marker's distance for geometry geo (GEO_*: r x MARKER_OUT of its card type) from the
+# marker in direction th (the marker facing); `shape` maps that circle onto the photo.
+# Returns {} unless it decodes to a real card's code of a type that geometry allows; "cth" is
+# then the card facing.
+func _evaluate(mx: float, my: float, r: float, th: float, shape: PackedFloat32Array, size_at: Vector2 = Vector2.ZERO, geo: int = GEO_RING) -> Dictionary:
 	var a11: float = shape[0]
 	var a12: float = shape[1]
 	var a21: float = shape[2]
 	var a22: float = shape[3]
 	var ct: float = cos(th)
 	var st: float = sin(th)
-	var cx: float = mx + r * (a11 * ct + a12 * st)
-	var cy: float = my + r * (a21 * ct + a22 * st)
+	var ro: float = r * _geo_out[geo]
+	var cx: float = mx + ro * (a11 * ct + a12 * st)
+	var cy: float = my + ro * (a21 * ct + a22 * st)
 	# light k sits at angle th + 180 + 30k (clockwise on screen, y points down)
 	var cb: float = -ct
 	var sb: float = -st
@@ -1441,8 +1705,14 @@ func _evaluate(mx: float, my: float, r: float, th: float, shape: PackedFloat32Ar
 	var parity: int = 1 if vals[10] > thr else 0
 	if ones % 2 != parity or not _codes.has(code):
 		return {}
+	var deck: String = _codes[code]
+	if not _geo_takes(geo, deck):
+		return {}
+	var top_layout: bool = geo == GEO_TOP and deck != "sector"
+	if top_layout and size_at.x > 0.0 and not _top_layout:
+		return {}
 	if size_at.x > 0.0:
-		var deck_r: float = float(DECK_R_MM[_codes[code]])
+		var deck_r: float = OLD_EXPEDITION_R_MM if top_layout and deck == "expedition" else float(DECK_R_MM[deck])
 		if absf(r / (deck_r * size_at.x) - 1.0) > SCALE_TOLERANCE and absf(r / (deck_r * size_at.y) - 1.0) > SCALE_TOLERANCE:
 			return {}
 	# rim halfway between neighbouring lights (15 deg either side): lit lights must
@@ -1473,7 +1743,7 @@ func _evaluate(mx: float, my: float, r: float, th: float, shape: PackedFloat32Ar
 		clean = false
 		if hole < WEAK_HOLE_MIN or hole < WEAK_HOLE_REL * (sv[10] - sv[0]) or gap < WEAK_GAP or rel < WEAK_REL:
 			return {}
-	return {gap = gap, code = code, cx = cx, cy = cy, r = r, th = th, dot = dot_sum / maxf(1.0, dot_n), lo = sv[0], hi = sv[10],
+	return {gap = gap, code = code, cx = cx, cy = cy, r = r, th = th, cth = th if top_layout else th + _marker_turn(deck), top_layout = top_layout, dot = dot_sum / maxf(1.0, dot_n), lo = sv[0], hi = sv[10],
 		rel = rel, clean = clean, thr = thr}
 
 # Search order: clean readings before weak ones, then the clearer split.
@@ -1717,7 +1987,7 @@ func _lp_rings_at(s: float, cap: int) -> Array:
 	var lo: float = 0.75 * LP_SPACING_MM.x * s
 	var hi: float = 1.3 * LP_SPACING_MM.y * s
 	var r_lo: float = 0.7 * float(DECK_R_MM["tech"]) * s
-	var r_hi: float = 1.35 * float(DECK_R_MM["sector"]) * s
+	var r_hi: float = 1.35 * float(DECK_R_MM["expedition"]) * s   # the biggest ring since 2026-11-27 (was the sector's)
 	var c_lo: float = cos(deg_to_rad(150.0 + LP_STEP_TOL_DEG))
 	var c_hi: float = cos(deg_to_rad(150.0 - LP_STEP_TOL_DEG))
 	var cell: float = hi
@@ -1904,10 +2174,11 @@ func _lp_entry(e: Dictionary) -> Dictionary:
 		is_advanced = bool(found_card["is_advanced"]),
 		center = c,
 		radius = float(e["r"]),
-		up = (mk - c).normalized(),
+		up = _up_of(float(e["cth"]), e["shape"]),
 		gap = float(e["gap"]),
 		dot = float(e["dot"]),
-		th = float(e["th"]),
+		th = float(e["cth"]),     # card facing: light 0's socket sits at MARKER_SOCKET of its card type
+		mth = float(e["th"]),
 		shape = e["shape"],
 		marker = mk,
 		lights = true,
@@ -1934,7 +2205,7 @@ static func group_into_sectors(dials: Array[Dictionary]) -> Array:
 	for d: Dictionary in dials:
 		var cd: CardData = d["card"]
 		var deck: String = "sector" if cd.card_type == CardData.CardType.SECTOR else ("expedition" if cd.card_type == CardData.CardType.EXPEDITION else "tech")
-		mm_px.append(float(d["radius"]) / float(DECK_R_MM[deck]))
+		mm_px.append(float(d["radius"]) / radius_mm(d, deck))
 		if deck == "sector":
 			sectors.append(d)
 		else:
